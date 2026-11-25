@@ -29,8 +29,8 @@ function CrashScreen({ error }) {
         </h2>
         <p className="text-base leading-relaxed text-muted">
           Halaman berhenti karena kesalahan di kode dashboard, bukan karena data
-          Anda. Muat ulang biasanya cukup. Kalau terulang, kabari engineer dan
-          sebutkan halaman yang sedang dibuka.
+          Panjenengan. Muat ulang biasanya cukup. Kalau terulang, kabari
+          engineer dan sebutkan halaman yang sedang dibuka.
         </p>
 
         <details className="rounded-xl bg-sunken px-4 py-3 text-sm ring-1 ring-line ring-inset">

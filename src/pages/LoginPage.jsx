@@ -161,7 +161,7 @@ function LoginPage() {
               </span>
               <div className="flex flex-col gap-1 text-sm leading-relaxed">
                 <strong className="font-semibold text-warning-title">
-                  Sesi Anda sudah berakhir
+                  Sesi Panjenengan sudah berakhir
                 </strong>
                 <span className="text-warning-body">
                   Silakan masuk lagi untuk melanjutkan. Sesi berlaku 7 hari
@@ -206,8 +206,8 @@ function LoginPage() {
                 <path d="M12 11v5M12 7.5v0" />
               </svg>
               <p className="text-sm leading-relaxed text-secondary">
-                Belum terdaftar? Minta owner menambahkan email Anda di halaman
-                Kelola admin.
+                Belum terdaftar? Minta owner menambahkan email Panjenengan di
+                halaman Kelola admin.
               </p>
             </div>
           )}
