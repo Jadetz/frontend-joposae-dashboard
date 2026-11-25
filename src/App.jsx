@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from "react-router";
 import { useAuth } from "./auth/AuthContext.js";
 import { GuestOnly, RequireAuth } from "./auth/RouteGuards.jsx";
+import SessionCheckScreen from "./components/SessionCheckScreen.jsx";
+import { useLoadingIndicator } from "./hooks/useLoadingIndicator.js";
 import AppLayout from "./layouts/AppLayout.jsx";
 import ConsultationsPage from "./pages/ConsultationsPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
@@ -9,14 +11,14 @@ import StartupErrorPage from "./pages/StartupErrorPage.jsx";
 
 function App() {
   const { status } = useAuth();
+  const showSessionCheck = useLoadingIndicator(status === "loading");
 
+  if (showSessionCheck) {
+    return <SessionCheckScreen />;
+  }
   // Wait for /me before choosing a page, so the login page never flashes.
   if (status === "loading") {
-    return (
-      <p role="status" className="p-6 text-sm text-muted">
-        Memeriksa sesi...
-      </p>
-    );
+    return null;
   }
   if (status === "failed") {
     return <StartupErrorPage />;
