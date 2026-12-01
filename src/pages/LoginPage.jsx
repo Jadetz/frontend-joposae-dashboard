@@ -80,33 +80,33 @@ function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-brand lg:landscape:flex-row lg:landscape:bg-page">
+    <div className="flex min-h-screen flex-col bg-brand md:bg-page lg:flex-row">
       <LoginPanel mood={mood} />
 
-      {/* Two layouts. Desktop and landscape tablets (1024 px and wider, held sideways): the amber panel
-          beside the card (lg:landscape: classes). Phones and portrait tablets: the panel above a white
-          sheet that runs the full width and down to the bottom edge, scaled up from 768 px (md: classes). */}
-      <main className="flex flex-1 justify-center lg:landscape:grow lg:landscape:basis-105 lg:landscape:items-center lg:landscape:px-6 lg:landscape:py-14">
-        <section className="-mt-2 flex w-full max-w-120 flex-col gap-4.5 rounded-t-3xl border-t border-navy/10 bg-card px-5 pt-6.5 pb-6 md:max-w-none md:gap-6 md:rounded-t-[2.5rem] md:px-12 md:pt-10 md:pb-10 lg:landscape:mt-0 lg:landscape:max-w-105 lg:landscape:gap-6 lg:landscape:rounded-2xl lg:landscape:border lg:landscape:border-line lg:landscape:border-b-line-strong lg:landscape:p-9 lg:landscape:shadow-card">
+      {/* From md the card is the desktop card everywhere: 420 px wide with 36 px padding, so its content
+          is exactly the 348 px GoogleSignInButton draws. Portrait tablet (md): below the panel, lifted
+          80 px over its edge. Landscape tablet (lg): a 468 px column on the right. Desktop (xl): as before. */}
+      <main className="flex flex-1 justify-center md:-mt-20 md:flex-none md:flex-col md:items-center md:gap-5 md:px-6 md:pb-8 lg:mt-0 lg:basis-117 lg:flex-row lg:gap-0 lg:py-10 xl:grow xl:basis-105 xl:py-14">
+        <section className="-mt-2 flex w-full max-w-120 flex-col gap-4.5 rounded-t-3xl border-t border-navy/10 bg-card px-5 pt-6.5 pb-6 md:mt-0 md:max-w-105 md:gap-6 md:rounded-2xl md:border md:border-line md:border-b-line-strong md:p-9 md:shadow-float lg:shadow-card">
           {/* Phone head: the amber panel above has no title. */}
-          <div className="flex flex-col gap-2 lg:landscape:hidden">
+          <div className="flex flex-col gap-2 md:hidden">
             <span className="text-xs font-bold tracking-widest text-brand-ink uppercase">
               Khusus admin terdaftar
             </span>
-            <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-heading md:text-4xl">
+            <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-heading">
               Dashboard pemantau chatbot JopoSae.
             </h1>
-            <p className="text-sm leading-relaxed text-muted md:text-base">
+            <p className="text-sm leading-relaxed text-muted">
               Masuk dengan akun Google yang sudah didaftarkan owner.
             </p>
           </div>
           <FeatureTiles />
 
           {/* Desktop head. */}
-          <span className="hidden text-xs font-bold tracking-widest text-brand-ink uppercase lg:landscape:block">
+          <span className="hidden text-xs font-bold tracking-widest text-brand-ink uppercase md:block">
             Dashboard chatbot
           </span>
-          <div className="hidden flex-col gap-2 lg:landscape:flex">
+          <div className="hidden flex-col gap-2 md:flex">
             <h1 className="text-3xl font-extrabold tracking-tight text-heading">
               Masuk
             </h1>
@@ -215,10 +215,14 @@ function LoginPage() {
             </div>
           )}
 
-          <p className="mt-auto pt-1 text-center text-xs font-medium text-muted lg:landscape:hidden">
+          <p className="mt-auto pt-1 text-center text-xs font-medium text-muted md:hidden">
             Semua jam di dashboard memakai WIB.
           </p>
         </section>
+        {/* Portrait tablets: under the card, outside it (login-tablet-tegak.png). */}
+        <p className="hidden text-center text-xs font-medium text-muted md:block lg:hidden">
+          Semua jam di dashboard memakai WIB.
+        </p>
       </main>
     </div>
   );

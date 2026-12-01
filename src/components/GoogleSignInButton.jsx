@@ -1,9 +1,6 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import { loadGoogleIdentity } from "../lib/googleIdentity.js";
 
-// renderButton accepts a width from 200 to 400 px (Google Identity Services docs).
-const MAX_BUTTON_WIDTH = 400;
-
 // Google's own sign-in button. Google draws it inside an iframe, so CSS cannot restyle it.
 function GoogleSignInButton({ clientId, onCredential, onLoadError }) {
   const containerRef = useRef(null);
@@ -33,9 +30,9 @@ function GoogleSignInButton({ clientId, onCredential, onLoadError }) {
           shape: "rectangular",
           text: "signin_with",
           locale: "id",
-          // As wide as the box allows, up to 400 px, the widest Google draws.
-          // Phone sheet and desktop card give about 350 px; the tablet sheet gets the full 400.
-          width: Math.min(MAX_BUTTON_WIDTH, container.clientWidth),
+          // 348 px fits both the phone sheet and the desktop card,
+          // so switching layouts after the button is drawn never overflows.
+          width: Math.min(348, container.clientWidth),
         });
       })
       .catch(() => {
