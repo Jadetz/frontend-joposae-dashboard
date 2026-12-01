@@ -264,23 +264,26 @@ function DayTable({ days }) {
 }
 
 // The box under the chart: the picked day, today by default (brief, celah 2).
+// The day on the first line, the three numbers together on the line below it.
 function DayDetail({ day, isToday }) {
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-field px-4 py-3 text-sm ring-1 ring-line ring-inset">
+    <div className="mt-4 flex flex-col gap-1.5 rounded-xl bg-field px-4 py-3 text-sm ring-1 ring-line ring-inset">
       <span className="font-semibold text-heading">
         {isToday && "Hari ini, "}
         {formatDayName(day.date)} · {dayTotal(day)} percakapan
       </span>
-      {SERIES.map((series) => (
-        <span key={series.key} className="flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className={`size-2.5 shrink-0 rounded-full ${series.barClass}`}
-          />
-          <span className="font-bold text-heading">{day[series.key]}</span>
-          {series.label}
-        </span>
-      ))}
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        {SERIES.map((series) => (
+          <span key={series.key} className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className={`size-2.5 shrink-0 rounded-full ${series.barClass}`}
+            />
+            <span className="font-bold text-heading">{day[series.key]}</span>
+            {series.label}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
