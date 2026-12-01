@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
 import { useAuth } from "./auth/AuthContext.js";
 import { GuestOnly, RequireAuth } from "./auth/RouteGuards.jsx";
 import SessionCheckScreen from "./components/SessionCheckScreen.jsx";
@@ -9,6 +9,7 @@ import HealthPage from "./pages/HealthPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import StartupErrorPage from "./pages/StartupErrorPage.jsx";
+import SummaryPage from "./pages/SummaryPage.jsx";
 
 function App() {
   const { status } = useAuth();
@@ -31,8 +32,7 @@ function App() {
       </Route>
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
-          {/* No Ringkasan page yet (stage 3), so / opens Konsultasi for now. */}
-          <Route index element={<Navigate to="/konsultasi" replace />} />
+          <Route index element={<SummaryPage />} />
           <Route path="konsultasi" element={<ConsultationsPage />} />
           <Route path="kesehatan" element={<HealthPage />} />
           <Route path="*" element={<NotFoundPage />} />

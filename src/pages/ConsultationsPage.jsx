@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { fetchConsultations } from "../api/consultations.js";
 import ConsultationTable from "../components/ConsultationTable.jsx";
 import TableSkeleton from "../components/TableSkeleton.jsx";
@@ -13,6 +14,12 @@ const FILTERS = [
     label: CONSULTATION_STATUSES[status].tabLabel,
   })),
 ];
+// ?status= opens the page on that tab (the Belum ada kabar card on Ringkasan links here).
+// Only a known status is used; anything else in the URL falls back to "all" and is never shown.
+const initialFilter = (status) =>
+  status !== null && Object.hasOwn(CONSULTATION_STATUSES, status)
+    ? status
+    : "all";
 // How many rows a filter tab would show
 const countFor = (consultations, filterValue) =>
   filterValue === "all"
@@ -21,7 +28,10 @@ const countFor = (consultations, filterValue) =>
         (consultation) => consultation.consultation_status === filterValue,
       ).length;
 function ConsultationsPage() {
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [searchParams] = useSearchParams();
+  const [statusFilter, setStatusFilter] = useState(() =>
+    initialFilter(searchParams.get("status")),
+  );
   // One state for the request: "loading", then "ready" with rows or "failed" with an error.
   const [request, setRequest] = useState({ state: "loading" });
 

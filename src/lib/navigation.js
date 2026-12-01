@@ -5,7 +5,7 @@ export const NAV_GROUPS = [
   {
     label: "Admin",
     items: [
-      { label: "Ringkasan", stage: 3 },
+      { label: "Ringkasan", to: "/" },
       { label: "Percakapan", stage: 5 },
       { label: "Konsultasi", to: "/konsultasi" },
       { label: "Layanan", stage: 4 },
