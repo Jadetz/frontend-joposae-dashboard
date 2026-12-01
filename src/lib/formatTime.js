@@ -33,6 +33,12 @@ const longDateFormat = new Intl.DateTimeFormat("id-ID", {
   month: "short",
   year: "numeric",
 });
+const shortDayFormat = new Intl.DateTimeFormat("id-ID", {
+  timeZone: TIME_ZONE,
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
 const weekdayFormat = new Intl.DateTimeFormat("id-ID", {
   timeZone: TIME_ZONE,
   weekday: "short",
@@ -59,9 +65,17 @@ export const formatDateRange = (start, end) => {
 // The API sends a WIB calendar day as "2026-11-27". Midnight WIB of that day is a safe instant to format.
 const wibMidnight = (dateText) => new Date(`${dateText}T00:00:00+07:00`);
 
+// "Sel", under a chart column on phones
+export const formatWeekday = (dateText) =>
+  weekdayFormat.format(wibMidnight(dateText));
+
 // "Sel 27", under a chart column
 export const formatDayLabel = (dateText) =>
   `${weekdayFormat.format(wibMidnight(dateText))} ${Number(dateText.slice(8, 10))}`;
+
+// "Sel, 27 Nov", in the chart's table
+export const formatShortDay = (dateText) =>
+  shortDayFormat.format(wibMidnight(dateText));
 
 // "Selasa, 27 Nov", in the chart's detail box
 export const formatDayName = (dateText) =>

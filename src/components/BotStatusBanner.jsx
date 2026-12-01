@@ -28,7 +28,8 @@ const describeBot = (bot, now) => {
   return {
     tone: "danger",
     title: `Bot offline sejak ${formatClock(bot.offline_since)} WIB`,
-    detail: `Denyut terakhir ${formatClock(bot.last_seen_at)} · status koneksi ${bot.connection_state} · ${offlineFor} lalu. Penyapu ikut berhenti, jadi sesi tidak ditutup sampai bot nyala lagi.`,
+    detail: `Denyut terakhir ${formatClock(bot.last_seen_at)} · status koneksi ${bot.connection_state} · ${offlineFor} lalu.`,
+    note: "Penyapu ikut berhenti, jadi sesi tidak ditutup sampai bot nyala lagi.",
   };
 };
 
@@ -50,7 +51,7 @@ const TONE_CLASSES = {
 // Bot status line at the top of Ringkasan and Kesehatan sistem.
 // linkTo: on Ringkasan the banner opens Kesehatan sistem (brief, "Klik angka ke sesi").
 function BotStatusBanner({ bot, now, linkTo }) {
-  const { tone, title, detail } = describeBot(bot, now);
+  const { tone, title, detail, note } = describeBot(bot, now);
   const classes = TONE_CLASSES[tone];
   const body = (
     <>
@@ -60,7 +61,11 @@ function BotStatusBanner({ bot, now, linkTo }) {
       />
       <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5">
         <span className={`font-bold ${classes.title}`}>{title}</span>
-        <span className={classes.detail}>{detail}</span>
+        <span className={classes.detail}>
+          {detail}
+          {/* Left out on phones, where it would make the banner four lines long */}
+          {note && <span className="hidden sm:inline"> {note}</span>}
+        </span>
       </span>
     </>
   );

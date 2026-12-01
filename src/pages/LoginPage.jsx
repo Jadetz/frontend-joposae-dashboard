@@ -83,8 +83,9 @@ function LoginPage() {
     <div className="flex min-h-screen flex-col bg-brand xl:flex-row xl:bg-page">
       <LoginPanel mood={mood} />
 
-      <main className="flex flex-1 justify-center xl:grow xl:basis-105 xl:items-center xl:px-6 xl:py-14">
-        <section className="-mt-2 flex w-full max-w-120 flex-col gap-4.5 rounded-t-3xl border-t border-navy/10 bg-card px-5 pt-6.5 pb-6 xl:mt-0 xl:max-w-105 xl:gap-6 xl:rounded-2xl xl:border xl:border-line xl:border-b-line-strong xl:p-9 xl:shadow-card">
+      {/* Tablets (768–1279 px): the white sheet becomes a floating card instead of running to the bottom edge */}
+      <main className="flex flex-1 justify-center md:items-start md:px-6 md:pb-12 xl:grow xl:basis-105 xl:items-center xl:px-6 xl:py-14">
+        <section className="-mt-2 flex w-full max-w-120 flex-col gap-4.5 rounded-t-3xl border-t border-navy/10 bg-card px-5 pt-6.5 pb-6 md:rounded-3xl md:border md:border-navy/10 md:shadow-card xl:mt-0 xl:max-w-105 xl:gap-6 xl:rounded-2xl xl:border xl:border-line xl:border-b-line-strong xl:p-9 xl:shadow-card">
           {/* Phone head: the amber panel above has no title. */}
           <div className="flex flex-col gap-2 xl:hidden">
             <span className="text-xs font-bold tracking-widest text-brand-ink uppercase">

@@ -4,14 +4,14 @@ import SectionBody from "../SectionBody.jsx";
 import Skeleton from "../Skeleton.jsx";
 
 const CARD_CLASS =
-  "flex min-h-44 flex-col items-center justify-between gap-3 rounded-2xl border border-line border-b-line-strong bg-card px-4 py-4 text-center shadow-card";
+  "flex min-h-36 flex-col items-center justify-between gap-3 rounded-2xl border border-line border-b-line-strong bg-card px-4 py-4 text-center shadow-card sm:min-h-44";
 
 function NumberCard({ label, value, detail, valueClass = "text-heading" }) {
   return (
     <section className={CARD_CLASS}>
       <h3 className="min-h-10 text-sm font-medium text-secondary">{label}</h3>
       <p
-        className={`text-[2.75rem] leading-none font-extrabold tracking-tight ${valueClass}`}
+        className={`text-4xl leading-none font-extrabold tracking-tight sm:text-[2.75rem] ${valueClass}`}
       >
         {value}
       </p>
@@ -21,7 +21,7 @@ function NumberCard({ label, value, detail, valueClass = "text-heading" }) {
 }
 
 const cardsSkeleton = (
-  <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
+  <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
     {Array.from({ length: 6 }, (_, index) => (
       <div key={index} className={CARD_CLASS}>
         <Skeleton className="h-3.5 w-24" />
@@ -33,13 +33,14 @@ const cardsSkeleton = (
 );
 
 // The six number cards of ringkasan.png, from GET /api/stats/summary.
+// Two per row on phones, three on tablets (768 px), six from 1280 px.
 // Rules (brief, "Rumus"): finished = closed + handed_off; "selesai di bot" is closed out of finished.
 // Parts the brief moves to stage 8 ("N terlambat", "sudah dicek") are left out, not dimmed.
 function CardGrid({ data }) {
   const { conversations, customers } = data;
   const botShare = percent(conversations.closed, conversations.finished);
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
       <NumberCard
         label="Percakapan"
         value={conversations.total}
@@ -73,12 +74,12 @@ function CardGrid({ data }) {
       {/* Open queue right now, so it ignores the period (brief, celah 9). Clickable in stage 3 (celah 2). */}
       <Link
         to="/konsultasi?status=link_generated"
-        className="flex min-h-44 flex-col items-center justify-between gap-3 rounded-2xl border border-highlight-line border-b-highlight-line-bottom bg-highlight-gradient px-4 py-4 text-center shadow-highlight hover:border-brand-edge"
+        className="flex min-h-36 flex-col items-center justify-between gap-3 rounded-2xl border border-highlight-line border-b-highlight-line-bottom bg-highlight-gradient px-4 py-4 text-center shadow-highlight hover:border-brand-edge sm:min-h-44"
       >
         <span className="min-h-10 text-sm font-bold text-warning-title">
           Belum ada kabar
         </span>
-        <span className="text-[2.75rem] leading-none font-extrabold tracking-tight text-warning-ink">
+        <span className="text-4xl leading-none font-extrabold tracking-tight text-warning-ink sm:text-[2.75rem]">
           {data.consultations_waiting}
         </span>
         <span className="flex min-h-8 items-end text-xs font-semibold text-warning-title">

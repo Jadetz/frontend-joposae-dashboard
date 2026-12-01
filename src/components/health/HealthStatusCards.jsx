@@ -119,9 +119,11 @@ function FrozenValue({ frozen }) {
 }
 
 // The row of five small cards under the banner. bot and overview are useSectionData results.
+
+// Two per row on phones, three on tablets (768 px), five from 1280 px.
 function HealthStatusCards({ bot, overview }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
       <StatusCard label="Koneksi bot">
         <SectionBody
           section={bot}
