@@ -34,8 +34,6 @@ const SERIES = [
 // Gridline steps to choose from; the chart keeps at most four steps above zero.
 const NICE_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 const MAX_STEPS = 4;
-// With 30 days, only every fifth day (and today) gets a label, so the labels do not collide.
-const LABEL_EVERY_LONG = 5;
 
 const dayTotal = (day) => day.closed + day.handed_off + day.active;
 
@@ -84,8 +82,8 @@ function BarChart({ days, selectedDate, onSelect }) {
   const long = days.length > 7;
   const scrollRef = useRef(null);
 
-  // On a phone, 30 days are wider than the screen and scroll sideways.
-  // Start at the right end, so today is in view without scrolling.
+  // 30 days keep the column width of the 7-day chart (ringkasan.png), so the bars stay as thick
+  // and the chart scrolls sideways. Start at the right end, so today is in view without scrolling.
   useEffect(() => {
     const scroller = scrollRef.current;
     scroller.scrollLeft = scroller.scrollWidth;
@@ -112,7 +110,7 @@ function BarChart({ days, selectedDate, onSelect }) {
         <div
           role="group"
           aria-label="Grafik percakapan per hari"
-          className={`relative flex h-62 items-stretch ${long ? "min-w-135 sm:min-w-0" : ""}`}
+          className={`relative flex h-62 items-stretch ${long ? "w-max min-w-full" : ""}`}
         >
           {/* Gridlines, behind the columns. The picked column is tinted with a see-through navy, not a solid
               grey, so the lines stay visible through it. pt-6 on each column leaves room for the total. */}
@@ -129,8 +127,6 @@ function BarChart({ days, selectedDate, onSelect }) {
             const isToday = index === lastIndex;
             const isSelected = day.date === selectedDate;
             const tallest = Math.max(day.closed, day.handed_off, day.active);
-            const showLabel =
-              !long || isToday || (lastIndex - index) % LABEL_EVERY_LONG === 0;
             return (
               <button
                 key={day.date}
@@ -138,23 +134,20 @@ function BarChart({ days, selectedDate, onSelect }) {
                 aria-pressed={isSelected}
                 aria-label={`${isToday ? "Hari ini, " : ""}${formatDayName(day.date)}: ${describeDay(day)}`}
                 onClick={() => onSelect(day.date)}
-                className={`relative flex min-w-0 flex-1 flex-col rounded-lg pt-6 ${
-                  isSelected ? "bg-navy/5" : ""
-                }`}
+                className={`relative flex flex-col rounded-lg pt-6 ${
+                  long ? "w-14 flex-none" : "min-w-0 flex-1"
+                } ${isSelected ? "bg-navy/5" : ""}`}
               >
                 <span
                   aria-hidden="true"
                   className="relative flex h-48 items-end justify-center gap-0.5 px-0.5"
                 >
-                  {/* 30 columns leave no room for a number on each; the detail box and the table have it */}
-                  {!long && (
-                    <span
-                      className="absolute inset-x-0 text-center text-xs font-bold text-secondary"
-                      style={{ bottom: `calc(${height(tallest)} + 0.25rem)` }}
-                    >
-                      {dayTotal(day)}
-                    </span>
-                  )}
+                  <span
+                    className="absolute inset-x-0 text-center text-xs font-bold text-secondary"
+                    style={{ bottom: `calc(${height(tallest)} + 0.25rem)` }}
+                  >
+                    {dayTotal(day)}
+                  </span>
                   {SERIES.map((series) => (
                     <span
                       key={series.key}
@@ -170,16 +163,12 @@ function BarChart({ days, selectedDate, onSelect }) {
                   }`}
                 >
                   {/* Phones: weekday only ("Kam", "Ini", as in ringkasan-hp.png), so 7 labels fit */}
-                  {showLabel && (
-                    <>
-                      <span className="sm:hidden">
-                        {isToday ? "Ini" : formatWeekday(day.date)}
-                      </span>
-                      <span className="hidden sm:inline">
-                        {isToday ? "Hari ini" : formatDayLabel(day.date)}
-                      </span>
-                    </>
-                  )}
+                  <span className="sm:hidden">
+                    {isToday ? "Ini" : formatWeekday(day.date)}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {isToday ? "Hari ini" : formatDayLabel(day.date)}
+                  </span>
                 </span>
               </button>
             );
@@ -348,10 +337,10 @@ const subtitleFor = (data) => {
     return "Klik satu hari untuk rinciannya";
   }
   const total = data.days.reduce((sum, day) => sum + dayTotal(day), 0);
-  // The totals above the bars are only drawn up to 7 days (see BarChart)
-  const totals =
-    data.days.length > 7 ? "" : " · angka di atas = total per hari";
-  return `${total} percakapan${totals} · klik satu hari untuk rinciannya`;
+  // 30 days scroll sideways (see BarChart), so the subtitle says where the older days are
+  const scroll =
+    data.days.length > 7 ? " · geser ke kiri untuk hari sebelumnya" : "";
+  return `${total} percakapan · angka di atas = total per hari · klik satu hari untuk rinciannya${scroll}`;
 };
 
 // "Percakapan per hari", from GET /api/stats/daily: one row per WIB day, empty days as zeros.

@@ -8,11 +8,11 @@ function BrandMark({ compact }) {
       <img
         src={logo}
         alt=""
-        className={`drop-shadow-sm ${compact ? "size-10.5" : "size-10 xl:size-14"}`}
+        className={`drop-shadow-sm ${compact ? "size-10.5" : "size-10 lg:landscape:size-14"}`}
       />
       <div className="flex flex-col gap-0.5">
         <span
-          className={`font-extrabold tracking-tight text-navy ${compact ? "text-base" : "text-lg xl:text-xl"}`}
+          className={`font-extrabold tracking-tight text-navy ${compact ? "text-base" : "text-lg lg:landscape:text-xl"}`}
         >
           JopoSae
         </span>

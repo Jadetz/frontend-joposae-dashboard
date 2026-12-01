@@ -29,14 +29,17 @@ export function FeatureCards() {
 // Phone: three small tiles in one row.
 export function FeatureTiles() {
   return (
-    <ul aria-label="Isi dashboard" className="grid grid-cols-3 gap-2 xl:hidden">
+    <ul
+      aria-label="Isi dashboard"
+      className="grid grid-cols-3 gap-2 md:gap-4 lg:landscape:hidden"
+    >
       {LOGIN_FEATURES.map((feature) => (
         <li
           key={feature.title}
-          className="flex flex-col items-center gap-2 rounded-xl border border-warning-line bg-warning-banner px-1.5 py-3 text-center"
+          className="flex flex-col items-center gap-2 rounded-xl border border-warning-line bg-warning-banner px-1.5 py-3 text-center md:gap-3 md:rounded-2xl md:py-6"
         >
-          <img src={feature.icon} alt="" className="w-11.25" />
-          <span className="text-xs leading-snug font-bold text-heading">
+          <img src={feature.icon} alt="" className="w-11.25 md:w-16" />
+          <span className="text-xs leading-snug font-bold text-heading md:text-sm">
             {feature.shortLabel}
           </span>
         </li>
