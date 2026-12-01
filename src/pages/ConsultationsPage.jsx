@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { fetchConsultations } from "../api/consultations.js";
 import ConsultationTable from "../components/ConsultationTable.jsx";
+import TableSkeleton from "../components/TableSkeleton.jsx";
+import { useLoadingIndicator } from "../hooks/useLoadingIndicator.js";
 import { CONSULTATION_STATUSES } from "../lib/consultationStatus.js";
 
 // Filter buttons: "all" first, then every status in workflow order.
@@ -37,6 +39,10 @@ function ConsultationsPage() {
     return () => controller.abort();
   }, []);
 
+  const showSkeleton = useLoadingIndicator(request.state === "loading");
+  // While the skeleton is still up, hold the result back so it does not flash under it.
+  const view = showSkeleton ? "loading" : request.state;
+
   const consultations = request.state === "ready" ? request.consultations : [];
   const visibleConsultations =
     statusFilter === "all"
@@ -64,7 +70,7 @@ function ConsultationsPage() {
             }`}
           >
             {filter.label}
-            {request.state === "ready" && (
+            {view === "ready" && (
               <span className="ml-1 text-xs text-muted">
                 {countFor(consultations, filter.value)}
               </span>
@@ -72,12 +78,8 @@ function ConsultationsPage() {
           </button>
         ))}
       </div>
-      {request.state === "loading" && (
-        <p className="rounded-lg bg-sunken p-4 text-sm text-muted inset-shadow-sunken">
-          Memuat data konsultasi...
-        </p>
-      )}
-      {request.state === "failed" && (
+      {showSkeleton && <TableSkeleton label="Memuat data konsultasi…" />}
+      {view === "failed" && (
         <div
           role="alert"
           className="rounded-lg border border-danger-line bg-danger-soft p-4 text-sm"
@@ -89,7 +91,7 @@ function ConsultationsPage() {
           <p className="mt-1 text-danger-body">{request.error.message}</p>
         </div>
       )}
-      {request.state === "ready" &&
+      {view === "ready" &&
         (visibleConsultations.length === 0 ? (
           <p className="rounded-lg bg-sunken p-4 text-sm text-muted inset-shadow-sunken">
             Belum ada konsultasi di daftar ini.

@@ -18,7 +18,7 @@ function NotFoundPage() {
       <div className="flex max-w-120 min-w-0 flex-1 basis-90 flex-col gap-4">
         <span
           aria-hidden="true"
-          className="text-8xl font-extrabold tracking-tighter text-heading sm:text-9xl"
+          className="text-8xl font-extrabold tracking-tighter text-heading sm:text-9xl text-center sm:text-left"
         >
           404
         </span>
@@ -39,7 +39,7 @@ function NotFoundPage() {
         <div className="pt-1.5">
           <Link
             to="/konsultasi"
-            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-navy hover:bg-brand-hover"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-navy hover:bg-brand-hover w-full sm:w-auto"
           >
             Kembali ke Konsultasi
           </Link>

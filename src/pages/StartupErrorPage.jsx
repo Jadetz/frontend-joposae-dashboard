@@ -52,7 +52,7 @@ function StartupErrorPage() {
               <>
                 <span
                   aria-hidden="true"
-                  className="text-8xl font-extrabold tracking-tighter text-heading sm:text-9xl"
+                  className="text-8xl font-extrabold tracking-tighter text-heading sm:text-9xl text-center sm:text-left"
                 >
                   {error.status}
                 </span>
@@ -60,8 +60,8 @@ function StartupErrorPage() {
                   Maaf, terjadi kesalahan di server
                 </h1>
                 <p className="text-base leading-relaxed text-muted">
-                  Permintaan Anda tidak bisa diproses. Kirim kode di bawah ke
-                  engineer supaya masalahnya cepat ditemukan.
+                  Permintaan Panjenengan tidak bisa diproses. Kirim kode di
+                  bawah ke engineer supaya masalahnya cepat ditemukan.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 rounded-xl bg-sunken px-3.5 py-3 inset-shadow-sunken">
                   <p className="flex flex-col gap-0.5">
@@ -88,8 +88,8 @@ function StartupErrorPage() {
                 </h1>
                 <p className="text-base leading-relaxed text-muted">
                   Dashboard tidak bisa terhubung ke server JopoSae. Bisa karena
-                  server sedang dinyalakan ulang, atau koneksi internet Anda
-                  terputus.
+                  server sedang dinyalakan ulang, atau koneksi internet
+                  Panjenengan terputus.
                 </p>
                 <p className="text-sm text-muted">
                   Kalau masih gagal setelah beberapa menit, kabari engineer.
@@ -101,7 +101,7 @@ function StartupErrorPage() {
               <button
                 type="button"
                 onClick={retry}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-navy hover:bg-brand-hover"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-navy hover:bg-brand-hover w-full sm:w-auto"
               >
                 Coba lagi
               </button>

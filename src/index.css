@@ -50,6 +50,7 @@
   --color-field: #fafaf8; /* text inputs, light row stripes */
   --color-row-muted: #f8f8f6; /* rows waiting on something (invited admin) */
   --color-track: #e4e4e0; /* segmented control / filter track */
+  --color-skeleton: #e9e8e3; /* loading placeholder blocks (memuat-data.png) */
   --color-selected: #fff6e3; /* selected row or option (light amber) */
   --color-selected-line: #f2c977;
 
