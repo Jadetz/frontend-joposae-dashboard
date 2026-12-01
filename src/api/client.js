@@ -1,4 +1,4 @@
-// Error thrown by apiGet and apiPost. Carries what the page needs to explain the failure.
+// Error thrown by apiGet, apiPost and apiPatch. Carries what the page needs to explain the failure.
 export class ApiError extends Error {
   constructor(message, { status = null, code = null, refCode = null } = {}) {
     super(message);
@@ -62,6 +62,16 @@ export function apiGet(path, { signal } = {}) {
 export function apiPost(path, data = {}) {
   return request(path, {
     method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+}
+// PATCHes a JSON body, the same way as apiPost (Tandai sudah dicek).
+export function apiPatch(path, data = {}) {
+  return request(path, {
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
     },
