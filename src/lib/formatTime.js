@@ -1,0 +1,86 @@
+// Every time on the dashboard is shown in WIB, whatever time zone the admin's laptop uses,
+// so the numbers match the WIB days the API counts by.
+const TIME_ZONE = "Asia/Jakarta";
+const MINUTE = 60 * 1000;
+
+const clockFormat = new Intl.DateTimeFormat("id-ID", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+});
+const dayClockFormat = new Intl.DateTimeFormat("id-ID", {
+  timeZone: TIME_ZONE,
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+const dayFormat = new Intl.DateTimeFormat("id-ID", {
+  timeZone: TIME_ZONE,
+  weekday: "long",
+  day: "numeric",
+  month: "short",
+});
+const shortDateFormat = new Intl.DateTimeFormat("id-ID", {
+  timeZone: TIME_ZONE,
+  day: "numeric",
+  month: "short",
+});
+const longDateFormat = new Intl.DateTimeFormat("id-ID", {
+  timeZone: TIME_ZONE,
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+const weekdayFormat = new Intl.DateTimeFormat("id-ID", {
+  timeZone: TIME_ZONE,
+  weekday: "short",
+});
+
+// "20.04"
+export const formatClock = (time) => clockFormat.format(new Date(time));
+
+// "Rab, 4 Nov, 09.30"
+export const formatDayClock = (time) => dayClockFormat.format(new Date(time));
+
+// "4 Nov 2026"
+export const formatLongDate = (time) => longDateFormat.format(new Date(time));
+
+// "27 Okt – 2 Nov 2026" for a period; one date when both ends fall on the same WIB day.
+export const formatDateRange = (start, end) => {
+  const last = formatLongDate(end);
+  if (formatLongDate(start) === last) {
+    return last;
+  }
+  return `${shortDateFormat.format(new Date(start))} – ${last}`;
+};
+
+// The API sends a WIB calendar day as "2026-11-27". Midnight WIB of that day is a safe instant to format.
+const wibMidnight = (dateText) => new Date(`${dateText}T00:00:00+07:00`);
+
+// "Sel 27", under a chart column
+export const formatDayLabel = (dateText) =>
+  `${weekdayFormat.format(wibMidnight(dateText))} ${Number(dateText.slice(8, 10))}`;
+
+// "Selasa, 27 Nov", in the chart's detail box
+export const formatDayName = (dateText) =>
+  dayFormat.format(wibMidnight(dateText));
+
+// Whole minutes from one time to another. Callers pass "to" (the moment the data arrived),
+// because reading the clock while rendering would give a different answer on every render.
+export const minutesBetween = (from, to) =>
+  Math.max(Math.floor((new Date(to) - new Date(from)) / MINUTE), 0);
+
+// "58 menit", "2 jam 11 menit", "3 jam"
+export const formatDuration = (minutes) => {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) {
+    return `${rest} menit`;
+  }
+  if (rest === 0) {
+    return `${hours} jam`;
+  }
+  return `${hours} jam ${rest} menit`;
+};

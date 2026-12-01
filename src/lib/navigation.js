@@ -14,12 +14,7 @@ export const NAV_GROUPS = [
   },
   {
     label: "Engineer",
-    items: [
-      {
-        label: "Kesehatan sistem",
-        stage: 3,
-      },
-    ],
+    items: [{ label: "Kesehatan sistem", to: "/kesehatan" }],
   },
   {
     label: "Pengaturan",

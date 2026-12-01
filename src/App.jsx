@@ -5,6 +5,7 @@ import SessionCheckScreen from "./components/SessionCheckScreen.jsx";
 import { useLoadingIndicator } from "./hooks/useLoadingIndicator.js";
 import AppLayout from "./layouts/AppLayout.jsx";
 import ConsultationsPage from "./pages/ConsultationsPage.jsx";
+import HealthPage from "./pages/HealthPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import StartupErrorPage from "./pages/StartupErrorPage.jsx";
@@ -33,6 +34,7 @@ function App() {
           {/* No Ringkasan page yet (stage 3), so / opens Konsultasi for now. */}
           <Route index element={<Navigate to="/konsultasi" replace />} />
           <Route path="konsultasi" element={<ConsultationsPage />} />
+          <Route path="kesehatan" element={<HealthPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
