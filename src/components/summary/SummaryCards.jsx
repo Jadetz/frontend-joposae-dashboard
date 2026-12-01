@@ -4,16 +4,18 @@ import SectionBody from "../SectionBody.jsx";
 import Skeleton from "../Skeleton.jsx";
 
 const CARD_CLASS =
-  "flex min-h-36 flex-col gap-2 rounded-2xl border border-line border-b-line-strong bg-card p-4 shadow-card";
+  "flex min-h-44 flex-col items-center justify-between gap-3 rounded-2xl border border-line border-b-line-strong bg-card px-4 py-4 text-center shadow-card";
 
 function NumberCard({ label, value, detail, valueClass = "text-heading" }) {
   return (
     <section className={CARD_CLASS}>
-      <h3 className="text-sm font-medium text-secondary">{label}</h3>
-      <p className={`text-4xl font-extrabold tracking-tight ${valueClass}`}>
+      <h3 className="min-h-10 text-sm font-medium text-secondary">{label}</h3>
+      <p
+        className={`text-[2.75rem] leading-none font-extrabold tracking-tight ${valueClass}`}
+      >
         {value}
       </p>
-      <p className="text-xs text-muted">{detail}</p>
+      <p className="flex min-h-8 items-end text-xs text-muted">{detail}</p>
     </section>
   );
 }
@@ -71,15 +73,15 @@ function CardGrid({ data }) {
       {/* Open queue right now, so it ignores the period (brief, celah 9). Clickable in stage 3 (celah 2). */}
       <Link
         to="/konsultasi?status=link_generated"
-        className="flex min-h-36 flex-col gap-2 rounded-2xl border border-highlight-line border-b-highlight-line-bottom bg-highlight-gradient p-4 shadow-highlight hover:border-brand-edge"
+        className="flex min-h-44 flex-col items-center justify-between gap-3 rounded-2xl border border-highlight-line border-b-highlight-line-bottom bg-highlight-gradient px-4 py-4 text-center shadow-highlight hover:border-brand-edge"
       >
-        <span className="text-sm font-bold text-warning-title">
+        <span className="min-h-10 text-sm font-bold text-warning-title">
           Belum ada kabar
         </span>
-        <span className="text-4xl font-extrabold tracking-tight text-warning-ink">
+        <span className="text-[2.75rem] leading-none font-extrabold tracking-tight text-warning-ink">
           {data.consultations_waiting}
         </span>
-        <span className="text-xs font-semibold text-warning-title">
+        <span className="flex min-h-8 items-end text-xs font-semibold text-warning-title">
           saat ini · Cek konsultasi →
         </span>
       </Link>
