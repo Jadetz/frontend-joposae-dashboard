@@ -3,7 +3,7 @@ import logo from "../assets/logo.png";
 // Amber bar at the top of every signed-in page below 1024 px, with the button that opens the menu.
 function MobileTopBar({ menuOpen, onOpenMenu }) {
   return (
-    <header className="sticky top-0 z-10 flex items-center justify-between bg-brand-gradient px-4 py-2.5 text-navy lg:hidden">
+    <header className="sticky top-0 z-20 flex items-center justify-between bg-brand-gradient px-4 py-2.5 text-navy lg:hidden">
       <div className="flex items-center gap-2.5">
         <img src={logo} alt="" className="size-8.5 drop-shadow-sm" />
         <span className="text-base font-extrabold tracking-tight">JopoSae</span>

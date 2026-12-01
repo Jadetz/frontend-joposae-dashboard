@@ -23,6 +23,9 @@ import { formatDayClock } from "../lib/formatTime.js";
 // Two columns from 1280 px; below that every card takes the full width.
 const ROW_CLASS =
   "grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]";
+// The pairs of small cards already fit side by side on a tablet (768 px).
+const SMALL_ROW_CLASS =
+  "grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]";
 
 // Kesehatan sistem (kesehatan.png, kesehatan-error.png). Five requests, one per endpoint,
 // so a failing endpoint only breaks its own cards. No polling: data loads on open and on Muat ulang.
@@ -74,7 +77,7 @@ function HealthPage() {
         <ClosuresCard section={overview} />
       </div>
 
-      <div className={ROW_CLASS}>
+      <div className={SMALL_ROW_CLASS}>
         <ComingSoonCard
           title="Penyimpanan media"
           description="Foto, stiker, video, voice note, dan dokumen dari pelanggan."
@@ -83,7 +86,7 @@ function HealthPage() {
         <TimeoutsCard section={overview} />
       </div>
 
-      <div className={ROW_CLASS}>
+      <div className={SMALL_ROW_CLASS}>
         <DataChecksCard section={overview} />
         <ComingSoonCard
           title="Layanan LLM"
