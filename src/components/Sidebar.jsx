@@ -9,9 +9,32 @@ const ROLE_LABELS = {
   engineer: "Engineer",
 };
 
+// The number on a menu row. Hidden at 0, and while the numbers are unknown (badges is null).
+// The digits are hidden from screen readers; the sr-only text says the number with its meaning.
+function NavBadge({ badge, count, isActive }) {
+  if (!count) {
+    return null;
+  }
+  let tone = isActive ? "bg-navy/10 text-navy" : "bg-white text-navy";
+  if (badge.alert) {
+    tone = "bg-dot-problem text-white";
+  }
+  return (
+    <span
+      className={`ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold ${tone}`}
+    >
+      <span aria-hidden="true">{count}</span>
+      <span className="sr-only">
+        {count} {badge.label}
+      </span>
+    </span>
+  );
+}
+
 // One menu row: a link when the page exists, a dimmed row with its stage when it does not.
 // touch: the phone menu, with taller rows, larger text, and a hover color.
-function NavItem({ item, touch, onNavigate }) {
+// badges: the numbers from GET /api/nav/badges, or null while they are unknown.
+function NavItem({ item, touch, onNavigate, badges }) {
   const size = touch ? "min-h-12 px-3.5 text-base" : "min-h-11 px-3 text-sm";
   const hover = touch ? "hover:bg-white/35" : "";
   if (!item.to) {
@@ -30,20 +53,31 @@ function NavItem({ item, touch, onNavigate }) {
       to={item.to}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `flex items-center rounded-xl ${size} ${
+        `flex items-center gap-2 rounded-xl ${size} ${
           isActive
             ? "bg-white font-bold text-navy"
             : `font-medium text-on-brand ${hover}`
         }`
       }
     >
-      {item.label}
+      {({ isActive }) => (
+        <>
+          {item.label}
+          {item.badge && (
+            <NavBadge
+              badge={item.badge}
+              count={badges?.[item.badge.key]}
+              isActive={isActive}
+            />
+          )}
+        </>
+      )}
     </NavLink>
   );
 }
 
 // Menu groups, shared by the desktop sidebar and the phone menu.
-export function SidebarMenu({ touch, onNavigate }) {
+export function SidebarMenu({ touch, onNavigate, badges }) {
   const { admin } = useAuth();
   const isOwner = admin.role === "owner";
   const groups = NAV_GROUPS.filter((group) => isOwner || !group.ownerOnly);
@@ -57,7 +91,12 @@ export function SidebarMenu({ touch, onNavigate }) {
           <ul className="flex flex-col gap-0.75">
             {group.items.map((item) => (
               <li key={item.label}>
-                <NavItem item={item} touch={touch} onNavigate={onNavigate} />
+                <NavItem
+                  item={item}
+                  touch={touch}
+                  onNavigate={onNavigate}
+                  badges={badges}
+                />
               </li>
             ))}
           </ul>
@@ -100,7 +139,7 @@ export function UserCard() {
 }
 
 // Amber column of every signed-in page from 1024 px up. Narrower screens use MobileTopBar and MobileMenu.
-function Sidebar() {
+function Sidebar({ badges }) {
   return (
     <aside
       aria-label="Navigasi"
@@ -109,7 +148,7 @@ function Sidebar() {
       <div className="px-2">
         <BrandMark compact />
       </div>
-      <SidebarMenu />
+      <SidebarMenu badges={badges} />
       <UserCard />
     </aside>
   );
