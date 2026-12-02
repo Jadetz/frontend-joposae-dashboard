@@ -178,6 +178,8 @@
   /* ---------- Shadows ---------- */
   --shadow-card: 0 1px 2px rgb(20 33 61 / 0.05);
   --shadow-highlight: 0 1px 2px rgb(164 99 0 / 0.08);
+  --shadow-float:
+    0 1px 2px rgb(20 33 61 / 0.06), 0 14px 32px -10px rgb(20 33 61 / 0.22); /* Login card over the amber panel, portrait tablets */
   --inset-shadow-sunken: inset 0 1px 2px rgb(20 33 61 / 0.06);
   --inset-shadow-track: inset 0 1px 2px rgb(20 33 61 / 0.1);
   --inset-shadow-gloss: inset 0 1px 0 rgb(255 255 255 / 0.4); /* spare: primary button is flat now */

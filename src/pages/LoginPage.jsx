@@ -80,14 +80,16 @@ function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-brand xl:flex-row xl:bg-page">
+    <div className="flex min-h-screen flex-col bg-brand md:bg-page lg:flex-row">
       <LoginPanel mood={mood} />
 
-      {/* Tablets (768–1279 px): the white sheet becomes a floating card instead of running to the bottom edge */}
-      <main className="flex flex-1 justify-center md:items-start md:px-6 md:pb-12 xl:grow xl:basis-105 xl:items-center xl:px-6 xl:py-14">
-        <section className="-mt-2 flex w-full max-w-120 flex-col gap-4.5 rounded-t-3xl border-t border-navy/10 bg-card px-5 pt-6.5 pb-6 md:rounded-3xl md:border md:border-navy/10 md:shadow-card xl:mt-0 xl:max-w-105 xl:gap-6 xl:rounded-2xl xl:border xl:border-line xl:border-b-line-strong xl:p-9 xl:shadow-card">
+      {/* From md the card is the desktop card everywhere: 420 px wide with 36 px padding, so its content
+          is exactly the 348 px GoogleSignInButton draws. Portrait tablet (md): below the panel, lifted
+          80 px over its edge. Landscape tablet (lg): a 468 px column on the right. Desktop (xl): as before. */}
+      <main className="flex flex-1 justify-center md:-mt-20 md:flex-none md:flex-col md:items-center md:gap-5 md:px-6 md:pb-8 lg:mt-0 lg:basis-117 lg:flex-row lg:gap-0 lg:py-10 xl:grow xl:basis-105 xl:py-14">
+        <section className="-mt-2 flex w-full max-w-120 flex-col gap-4.5 rounded-t-3xl border-t border-navy/10 bg-card px-5 pt-6.5 pb-6 md:mt-0 md:max-w-105 md:gap-6 md:rounded-2xl md:border md:border-line md:border-b-line-strong md:p-9 md:shadow-float lg:shadow-card">
           {/* Phone head: the amber panel above has no title. */}
-          <div className="flex flex-col gap-2 xl:hidden">
+          <div className="flex flex-col gap-2 md:hidden">
             <span className="text-xs font-bold tracking-widest text-brand-ink uppercase">
               Khusus admin terdaftar
             </span>
@@ -101,10 +103,10 @@ function LoginPage() {
           <FeatureTiles />
 
           {/* Desktop head. */}
-          <span className="hidden text-xs font-bold tracking-widest text-brand-ink uppercase xl:block">
+          <span className="hidden text-xs font-bold tracking-widest text-brand-ink uppercase md:block">
             Dashboard chatbot
           </span>
-          <div className="hidden flex-col gap-2 xl:flex">
+          <div className="hidden flex-col gap-2 md:flex">
             <h1 className="text-3xl font-extrabold tracking-tight text-heading">
               Masuk
             </h1>
@@ -213,10 +215,14 @@ function LoginPage() {
             </div>
           )}
 
-          <p className="mt-auto pt-1 text-center text-xs font-medium text-muted xl:hidden">
+          <p className="mt-auto pt-1 text-center text-xs font-medium text-muted md:hidden">
             Semua jam di dashboard memakai WIB.
           </p>
         </section>
+        {/* Portrait tablets: under the card, outside it (login-tablet-tegak.png). */}
+        <p className="hidden text-center text-xs font-medium text-muted md:block lg:hidden">
+          Semua jam di dashboard memakai WIB.
+        </p>
       </main>
     </div>
   );
