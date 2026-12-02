@@ -4,7 +4,7 @@ import { SidebarMenu, UserCard } from "./Sidebar.jsx";
 
 // Slide-in menu below 1024 px. A native <dialog> opened with showModal() gives the dark layer,
 // Esc to close, focus kept inside, and focus back on the menu button when it closes.
-function MobileMenu({ open, onClose }) {
+function MobileMenu({ open, onClose, badges }) {
   const dialogRef = useRef(null);
 
   // Open and close the dialog when "open" changes. Lock the page behind it while it is open.
@@ -74,7 +74,7 @@ function MobileMenu({ open, onClose }) {
             </svg>
           </button>
         </div>
-        <SidebarMenu touch onNavigate={onClose} />
+        <SidebarMenu touch onNavigate={onClose} badges={badges} />
         <UserCard />
       </div>
     </dialog>
