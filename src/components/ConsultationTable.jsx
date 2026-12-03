@@ -7,7 +7,9 @@ const formatDate = (iso) =>
     timeStyle: "short",
   });
 
-function ConsultationTable({ consultations }) {
+// selectedId: the row whose detail panel is open. onSelect(id) opens it; the name is the button,
+// so the row can be reached with a keyboard.
+function ConsultationTable({ consultations, selectedId, onSelect }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-line bg-card shadow-card">
       <table className="w-full text-left text-sm">
@@ -22,12 +24,24 @@ function ConsultationTable({ consultations }) {
         </thead>
         <tbody className="divide-y divide-divider-soft">
           {consultations.map((consultation) => (
-            <tr key={consultation.consultation_id}>
+            <tr
+              key={consultation.consultation_id}
+              className={
+                selectedId === consultation.consultation_id ? "bg-selected" : ""
+              }
+            >
               <td className="px-4 py-2.5 text-muted">
                 #{consultation.consultation_id}
               </td>
               <td className="px-4 py-2.5">
-                {consultation.display_name ?? "Tanpa nama"}
+                <button
+                  type="button"
+                  aria-pressed={selectedId === consultation.consultation_id}
+                  onClick={() => onSelect(consultation.consultation_id)}
+                  className="min-h-9 text-left font-semibold text-link underline-offset-2 hover:text-navy hover:underline"
+                >
+                  {consultation.display_name ?? "Tanpa nama"}
+                </button>
               </td>
               <td className="px-4 py-2.5">
                 {consultation.service_name ?? "Umum"}

@@ -1,5 +1,5 @@
 // Sidebar menu in groups. An item with "to" opens a page; an item with "stage" has no page yet.
-// ownerOnly groups are hidden from engineers. Display only: the backend enforces it in stage 4.
+// ownerOnly groups are hidden from engineers. Display only: the server checks the role (requireOwner).
 // badge: which number of GET /api/nav/badges the item shows, the words a screen reader says after
 // it, and alert for the red style (something is broken, not just waiting).
 
@@ -18,8 +18,16 @@ export const NAV_GROUPS = [
           alert: false,
         },
       },
-      { label: "Layanan", stage: 4 },
-      { label: "FAQ", stage: 4 },
+      {
+        label: "Layanan",
+        to: "/layanan",
+        badge: { key: "service_new", label: "perubahan baru", alert: false },
+      },
+      {
+        label: "FAQ",
+        to: "/faq",
+        badge: { key: "faq_new", label: "perubahan baru", alert: false },
+      },
     ],
   },
   {
@@ -39,11 +47,6 @@ export const NAV_GROUPS = [
   {
     label: "Pengaturan",
     ownerOnly: true,
-    items: [
-      {
-        label: "Kelola admin",
-        stage: 4,
-      },
-    ],
+    items: [{ label: "Kelola admin", to: "/kelola-admin" }],
   },
 ];

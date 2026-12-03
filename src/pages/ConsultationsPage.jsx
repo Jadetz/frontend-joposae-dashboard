@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { fetchConsultations } from "../api/consultations.js";
 import ConsultationTable from "../components/ConsultationTable.jsx";
 import TableSkeleton from "../components/TableSkeleton.jsx";
+import ConsultationDetail from "../components/consultations/ConsultationDetail.jsx";
 import { useLoadingIndicator } from "../hooks/useLoadingIndicator.js";
 import { CONSULTATION_STATUSES } from "../lib/consultationStatus.js";
 
@@ -34,6 +35,10 @@ function ConsultationsPage() {
   );
   // One state for the request: "loading", then "ready" with rows or "failed" with an error.
   const [request, setRequest] = useState({ state: "loading" });
+  // Bumped after a status change; the old rows stay on screen until the new list arrives.
+  const [reloadCount, setReloadCount] = useState(0);
+  const [selectedId, setSelectedId] = useState(null);
+  const [notice, setNotice] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -47,7 +52,7 @@ function ConsultationsPage() {
       });
     // StrictMode mounts twice in development; cancel the first request.
     return () => controller.abort();
-  }, []);
+  }, [reloadCount]);
 
   const showSkeleton = useLoadingIndicator(request.state === "loading");
   // While the skeleton is still up, hold the result back so it does not flash under it.
@@ -60,6 +65,18 @@ function ConsultationsPage() {
       : consultations.filter(
           (consultation) => consultation.consultation_status === statusFilter,
         );
+  const selected =
+    consultations.find(
+      (consultation) => consultation.consultation_id === selectedId,
+    ) ?? null;
+  // TEMPORARY (stage 4): the stage-1 server sends no status_updated_at and its PATCH accepts any
+  // status in any direction, so status buttons only appear once the stage-4 server answers.
+  const canChangeStatus =
+    consultations.length > 0 &&
+    consultations.every((consultation) =>
+      Object.hasOwn(consultation, "status_updated_at"),
+    );
+  const reload = () => setReloadCount((count) => count + 1);
 
   return (
     <section className="space-y-4">
@@ -101,14 +118,46 @@ function ConsultationsPage() {
           <p className="mt-1 text-danger-body">{request.error.message}</p>
         </div>
       )}
-      {view === "ready" &&
-        (visibleConsultations.length === 0 ? (
-          <p className="rounded-lg bg-sunken p-4 text-sm text-muted inset-shadow-sunken">
-            Belum ada konsultasi di daftar ini.
-          </p>
-        ) : (
-          <ConsultationTable consultations={visibleConsultations} />
-        ))}
+      {notice && (
+        <p
+          role="status"
+          className="rounded-xl border border-warning-line bg-warning-banner px-4 py-3 text-sm text-warning-body"
+        >
+          {notice}
+        </p>
+      )}
+      {view === "ready" && (
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+          {visibleConsultations.length === 0 ? (
+            <p className="rounded-lg bg-sunken p-4 text-sm text-muted inset-shadow-sunken">
+              Belum ada konsultasi di daftar ini.
+            </p>
+          ) : (
+            <ConsultationTable
+              consultations={visibleConsultations}
+              selectedId={selected?.consultation_id ?? null}
+              onSelect={(id) => {
+                setNotice(null);
+                setSelectedId(id);
+              }}
+            />
+          )}
+          {selected && (
+            <ConsultationDetail
+              // A new key when the row changes, so a half-chosen cancel reason does not linger
+              key={`${selected.consultation_id}|${selected.consultation_status}`}
+              consultation={selected}
+              canChangeStatus={canChangeStatus}
+              onChanged={reload}
+              onConflict={(message) => {
+                setNotice(message);
+                reload();
+              }}
+              onClose={() => setSelectedId(null)}
+            />
+          )}
+        </div>
+      )}
     </section>
   );
 }
