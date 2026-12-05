@@ -69,13 +69,6 @@ function ConsultationsPage() {
     consultations.find(
       (consultation) => consultation.consultation_id === selectedId,
     ) ?? null;
-  // TEMPORARY (stage 4): the stage-1 server sends no status_updated_at and its PATCH accepts any
-  // status in any direction, so status buttons only appear once the stage-4 server answers.
-  const canChangeStatus =
-    consultations.length > 0 &&
-    consultations.every((consultation) =>
-      Object.hasOwn(consultation, "status_updated_at"),
-    );
   const reload = () => setReloadCount((count) => count + 1);
 
   return (
@@ -147,7 +140,6 @@ function ConsultationsPage() {
               // A new key when the row changes, so a half-chosen cancel reason does not linger
               key={`${selected.consultation_id}|${selected.consultation_status}`}
               consultation={selected}
-              canChangeStatus={canChangeStatus}
               onChanged={reload}
               onConflict={(message) => {
                 setNotice(message);

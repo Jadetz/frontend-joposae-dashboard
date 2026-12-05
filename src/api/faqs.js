@@ -1,11 +1,9 @@
 import { apiGet, apiPatch, apiPost, apiPut } from "./client.js";
-import { everyRowHas, requireStage4 } from "./stage4.js";
 
 // FAQ endpoints (MD/kontrak-api-tahap-4.md section 3). service_id null = FAQ umum.
 
 // Every FAQ, active and inactive. The stage-1 list had no id, so a row without one is the old server.
-export const fetchFaqs = (signal) =>
-  requireStage4(apiGet("/api/faqs", { signal }), everyRowHas("revision_count"));
+export const fetchFaqs = (signal) => apiGet("/api/faqs", { signal });
 
 // data: { service_id, question, answer, is_active }
 export const createFaq = (data) => apiPost("/api/faqs", data);

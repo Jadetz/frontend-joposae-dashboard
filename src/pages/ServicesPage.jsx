@@ -1,13 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { markContentSeen } from "../api/content.js";
 import {
   fetchServices,
   reorderServices,
   setServiceActive,
 } from "../api/services.js";
-import { SERVER_NOT_READY } from "../api/stage4.js";
 import PageHeader from "../components/PageHeader.jsx";
 import SectionBody from "../components/SectionBody.jsx";
-import ServerPendingCard from "../components/ServerPendingCard.jsx";
 import SkeletonLines from "../components/SkeletonLines.jsx";
 import ServiceForm from "../components/services/ServiceForm.jsx";
 import ServiceList from "../components/services/ServiceList.jsx";
@@ -30,9 +29,19 @@ function ServicesPage() {
   const [rowAction, setRowAction] = useState({ state: "idle" });
   // A message that outlives the form (after a 409 the form closes and the list reloads)
   const [notice, setNotice] = useState(null);
+  const seenSent = useRef(false);
+
+  // Once the list has been shown, tell the server this admin has seen the services: the sidebar
+  // "perubahan baru" number for Layanan drops on the next page change. Without this call that
+  // number would never go down. A failure only means the number stays, so it is not reported.
+  useEffect(() => {
+    if (services.view === "ready" && !seenSent.current) {
+      seenSent.current = true;
+      markContentSeen("service").catch(() => {});
+    }
+  }, [services.view]);
 
   const reload = () => setReloadCount((count) => count + 1);
-  const notReady = services.error?.code === SERVER_NOT_READY;
   const list = services.data ?? [];
   const visible = showInactive
     ? list
@@ -91,98 +100,89 @@ function ServicesPage() {
         busy={services.busy}
         onReload={reload}
         aside={
-          !notReady && (
-            <div className="flex flex-wrap items-center gap-4">
-              <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-semibold text-heading">
-                <input
-                  type="checkbox"
-                  checked={showInactive}
-                  onChange={(event) => setShowInactive(event.target.checked)}
-                  className="size-4.5 accent-brand-edge"
-                />
-                Tampilkan yang nonaktif
-              </label>
-              <button
-                type="button"
-                onClick={() => openForm({ mode: "create" })}
-                className={PRIMARY_BUTTON_CLASS}
-              >
-                Tambah layanan
-              </button>
-            </div>
-          )
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-semibold text-heading">
+              <input
+                type="checkbox"
+                checked={showInactive}
+                onChange={(event) => setShowInactive(event.target.checked)}
+                className="size-4.5 accent-brand-edge"
+              />
+              Tampilkan yang nonaktif
+            </label>
+            <button
+              type="button"
+              onClick={() => openForm({ mode: "create" })}
+              className={PRIMARY_BUTTON_CLASS}
+            >
+              Tambah layanan
+            </button>
+          </div>
         }
       />
 
-      {notReady ? (
-        <ServerPendingCard
-          title="Daftar layanan"
-          description="Tambah, ubah, urutkan, dan nonaktifkan layanan menu bot."
-        />
-      ) : (
-        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="flex flex-col gap-3">
-            {notice && (
-              <p
-                role="status"
-                className="rounded-xl border border-warning-line bg-warning-banner px-4 py-3 text-sm text-warning-body"
-              >
-                {notice}
-              </p>
-            )}
-            {rowAction.state === "failed" && (
-              <p
-                role="alert"
-                className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger-body"
-              >
-                {rowAction.message}
-              </p>
-            )}
-            <SectionBody
-              section={services}
-              title="Daftar layanan"
-              skeleton={<SkeletonLines count={4} lineClassName="h-20" />}
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex flex-col gap-3">
+          {notice && (
+            <p
+              role="status"
+              className="rounded-xl border border-warning-line bg-warning-banner px-4 py-3 text-sm text-warning-body"
             >
-              {() => (
-                <ServiceList
-                  visible={visible}
-                  numbers={numbers}
-                  selectedId={editedService?.id ?? null}
-                  saving={rowAction.state === "saving"}
-                  onEdit={(id) => openForm({ mode: "edit", id })}
-                  onToggleActive={handleToggleActive}
-                  onMove={handleMove}
-                />
-              )}
-            </SectionBody>
-          </div>
-
-          {(editing?.mode === "create" || editedService) && (
-            <ServiceForm
-              // A new key whenever the row changes on the server, so the fields start from it
-              key={
-                editedService
-                  ? `${editedService.id}|${editedService.updated_at}`
-                  : "new"
-              }
-              service={editedService}
-              number={
-                editedService ? numbers.get(editedService.id) : numbers.size + 1
-              }
-              onCancel={() => setEditing(null)}
-              onSaved={() => {
-                setEditing(null);
-                reload();
-              }}
-              onConflict={(message) => {
-                setEditing(null);
-                setNotice(message);
-                reload();
-              }}
-            />
+              {notice}
+            </p>
           )}
+          {rowAction.state === "failed" && (
+            <p
+              role="alert"
+              className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger-body"
+            >
+              {rowAction.message}
+            </p>
+          )}
+          <SectionBody
+            section={services}
+            title="Daftar layanan"
+            skeleton={<SkeletonLines count={4} lineClassName="h-20" />}
+          >
+            {() => (
+              <ServiceList
+                visible={visible}
+                numbers={numbers}
+                selectedId={editedService?.id ?? null}
+                saving={rowAction.state === "saving"}
+                onEdit={(id) => openForm({ mode: "edit", id })}
+                onToggleActive={handleToggleActive}
+                onMove={handleMove}
+              />
+            )}
+          </SectionBody>
         </div>
-      )}
+
+        {(editing?.mode === "create" || editedService) && (
+          <ServiceForm
+            // A new key whenever the row changes on the server, so the fields start from it
+            key={
+              editedService
+                ? `${editedService.id}|${editedService.updated_at}`
+                : "new"
+            }
+            service={editedService}
+            number={
+              editedService ? numbers.get(editedService.id) : numbers.size + 1
+            }
+            onCancel={() => setEditing(null)}
+            onSaved={() => {
+              setEditing(null);
+              reload();
+            }}
+            onConflict={(message) => {
+              setEditing(null);
+              setNotice(message);
+              reload();
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }

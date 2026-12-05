@@ -2,12 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { fetchContentChanges, markContentSeen } from "../api/content.js";
 import { fetchFaqs, reorderFaqs, setFaqActive } from "../api/faqs.js";
 import { fetchServices } from "../api/services.js";
-import { SERVER_NOT_READY } from "../api/stage4.js";
 import Card from "../components/Card.jsx";
 import NewPill from "../components/NewPill.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import SectionBody from "../components/SectionBody.jsx";
-import ServerPendingCard from "../components/ServerPendingCard.jsx";
 import SkeletonLines from "../components/SkeletonLines.jsx";
 import ChangesFeed from "../components/faq/ChangesFeed.jsx";
 import FaqForm from "../components/faq/FaqForm.jsx";
@@ -56,9 +54,6 @@ function FaqPage() {
   }, [changes.view]);
 
   const reload = () => setReloadCount((count) => count + 1);
-  const notReady = [faqs, services].some(
-    (section) => section.error?.code === SERVER_NOT_READY,
-  );
   const faqList = faqs.data ?? [];
   const serviceList = services.data ?? [];
   const serviceNames = new Map(
@@ -126,164 +121,145 @@ function FaqPage() {
         busy={faqs.busy || services.busy || changes.busy}
         onReload={reload}
         aside={
-          !notReady && (
-            <button
-              type="button"
-              onClick={() => openPanel({ mode: "create" })}
-              className={PRIMARY_BUTTON_CLASS}
-            >
-              Tambah FAQ
-            </button>
-          )
+          <button
+            type="button"
+            onClick={() => openPanel({ mode: "create" })}
+            className={PRIMARY_BUTTON_CLASS}
+          >
+            Tambah FAQ
+          </button>
         }
       />
 
-      {notReady ? (
-        <ServerPendingCard
-          title="Daftar FAQ dan riwayat perubahan"
-          description="Tambah, ubah, urutkan, dan nonaktifkan FAQ, plus riwayat siapa mengubah apa."
-        />
-      ) : (
-        <>
-          <Card
-            title="Perubahan 7 hari terakhir"
-            subtitle={
-              changes.data
-                ? `Semua layanan · ${changes.data.length} perubahan`
-                : null
-            }
-            action={
-              newCount > 0 && (
-                <span className="flex items-center gap-2 text-sm text-muted">
-                  <NewPill /> = diubah admin lain sejak Anda terakhir membuka
-                </span>
-              )
-            }
-          >
-            {changes.error?.code === SERVER_NOT_READY ? (
-              <p className="text-sm text-muted">
-                Riwayat perubahan menunggu server tahap 4.
-              </p>
-            ) : (
-              <SectionBody
-                section={changes}
-                title="Perubahan 7 hari terakhir"
-                skeleton={<SkeletonLines count={3} lineClassName="h-10" />}
-              >
-                {(data) => (
-                  <ChangesFeed
-                    changes={data}
-                    selectedId={panel?.mode === "history" ? panel.id : null}
-                    onOpen={(id) => openPanel({ mode: "history", id })}
-                  />
-                )}
-              </SectionBody>
-            )}
-          </Card>
+      <Card
+        title="Perubahan 7 hari terakhir"
+        subtitle={
+          changes.data
+            ? `Semua layanan · ${changes.data.length} perubahan`
+            : null
+        }
+        action={
+          newCount > 0 && (
+            <span className="flex items-center gap-2 text-sm text-muted">
+              <NewPill /> = diubah admin lain sejak Anda terakhir membuka
+            </span>
+          )
+        }
+      >
+        <SectionBody
+          section={changes}
+          title="Perubahan 7 hari terakhir"
+          skeleton={<SkeletonLines count={3} lineClassName="h-10" />}
+        >
+          {(data) => (
+            <ChangesFeed
+              changes={data}
+              selectedId={panel?.mode === "history" ? panel.id : null}
+              onOpen={(id) => openPanel({ mode: "history", id })}
+            />
+          )}
+        </SectionBody>
+      </Card>
 
-          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[220px_minmax(0,1fr)] 2xl:grid-cols-[220px_minmax(0,1fr)_360px]">
-            <SectionBody
-              section={services}
-              title="Daftar layanan"
-              skeleton={<SkeletonLines count={5} lineClassName="h-9" />}
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[220px_minmax(0,1fr)] 2xl:grid-cols-[220px_minmax(0,1fr)_360px]">
+        <SectionBody
+          section={services}
+          title="Daftar layanan"
+          skeleton={<SkeletonLines count={5} lineClassName="h-9" />}
+        >
+          {() => (
+            <FaqServiceFilter
+              services={serviceList}
+              faqs={faqList}
+              filter={filter}
+              onChange={setChosenFilter}
+            />
+          )}
+        </SectionBody>
+
+        <div className="flex min-w-0 flex-col gap-3">
+          {notice && (
+            <p
+              role="status"
+              className="rounded-xl border border-warning-line bg-warning-banner px-4 py-3 text-sm text-warning-body"
             >
-              {() => (
-                <FaqServiceFilter
-                  services={serviceList}
-                  faqs={faqList}
-                  filter={filter}
-                  onChange={setChosenFilter}
-                />
-              )}
-            </SectionBody>
+              {notice}
+            </p>
+          )}
+          {rowAction.state === "failed" && (
+            <p
+              role="alert"
+              className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger-body"
+            >
+              {rowAction.message}
+            </p>
+          )}
+          <SectionBody
+            section={faqs}
+            title="Daftar FAQ"
+            skeleton={<SkeletonLines count={6} lineClassName="h-14" />}
+          >
+            {() => (
+              <FaqList
+                title={listTitle}
+                rows={rows}
+                numbers={numbers}
+                serviceNames={filter === "all" ? serviceNames : null}
+                newIds={newIds}
+                selectedId={panelFaq?.id ?? null}
+                movable={filter !== "all"}
+                saving={rowAction.state === "saving"}
+                onToggleActive={(faq) =>
+                  runRowAction(
+                    setFaqActive(faq.id, !faq.is_active, faq.updated_at),
+                  )
+                }
+                onMove={handleMove}
+                onEdit={(id) => openPanel({ mode: "edit", id })}
+                onHistory={(id) => openPanel({ mode: "history", id })}
+              />
+            )}
+          </SectionBody>
+        </div>
 
-            <div className="flex min-w-0 flex-col gap-3">
-              {notice && (
-                <p
-                  role="status"
-                  className="rounded-xl border border-warning-line bg-warning-banner px-4 py-3 text-sm text-warning-body"
-                >
-                  {notice}
-                </p>
-              )}
-              {rowAction.state === "failed" && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger-body"
-                >
-                  {rowAction.message}
-                </p>
-              )}
-              <SectionBody
-                section={faqs}
-                title="Daftar FAQ"
-                skeleton={<SkeletonLines count={6} lineClassName="h-14" />}
-              >
-                {() => (
-                  <FaqList
-                    title={listTitle}
-                    rows={rows}
-                    numbers={numbers}
-                    serviceNames={filter === "all" ? serviceNames : null}
-                    newIds={newIds}
-                    selectedId={panelFaq?.id ?? null}
-                    movable={filter !== "all"}
-                    saving={rowAction.state === "saving"}
-                    onToggleActive={(faq) =>
-                      runRowAction(
-                        setFaqActive(faq.id, !faq.is_active, faq.updated_at),
-                      )
-                    }
-                    onMove={handleMove}
-                    onEdit={(id) => openPanel({ mode: "edit", id })}
-                    onHistory={(id) => openPanel({ mode: "history", id })}
-                  />
-                )}
-              </SectionBody>
-            </div>
-
-            {/* Under 1536 px the panel takes the full width below the list */}
-            <div className="lg:col-span-2 2xl:col-span-1">
-              {(panel?.mode === "create" || panel?.mode === "edit") &&
-                (panel.mode === "create" || panelFaq) && (
-                  <FaqForm
-                    key={
-                      panelFaq ? `${panelFaq.id}|${panelFaq.updated_at}` : "new"
-                    }
-                    faq={panelFaq}
-                    services={serviceList}
-                    defaultServiceId={isServiceFilter ? filter : null}
-                    onCancel={() => setPanel(null)}
-                    onSaved={() => {
-                      setPanel(null);
-                      reload();
-                    }}
-                    onConflict={(message) => {
-                      setPanel(null);
-                      setNotice(message);
-                      reload();
-                    }}
-                  />
-                )}
-              {panel?.mode === "history" && panelFaq && (
-                <RevisionPanel
-                  key={`${panelFaq.id}|${panelFaq.updated_at}`}
-                  faq={panelFaq}
-                  number={
-                    panelFaq.service_id === null
-                      ? undefined
-                      : activeNumbers(
-                          rowsFor(faqList, panelFaq.service_id),
-                        ).get(panelFaq.id)
-                  }
-                  serviceNames={serviceNames}
-                  onClose={() => setPanel(null)}
-                />
-              )}
-            </div>
-          </div>
-        </>
-      )}
+        {/* Under 1536 px the panel takes the full width below the list */}
+        <div className="lg:col-span-2 2xl:col-span-1">
+          {(panel?.mode === "create" || panel?.mode === "edit") &&
+            (panel.mode === "create" || panelFaq) && (
+              <FaqForm
+                key={panelFaq ? `${panelFaq.id}|${panelFaq.updated_at}` : "new"}
+                faq={panelFaq}
+                services={serviceList}
+                defaultServiceId={isServiceFilter ? filter : null}
+                onCancel={() => setPanel(null)}
+                onSaved={() => {
+                  setPanel(null);
+                  reload();
+                }}
+                onConflict={(message) => {
+                  setPanel(null);
+                  setNotice(message);
+                  reload();
+                }}
+              />
+            )}
+          {panel?.mode === "history" && panelFaq && (
+            <RevisionPanel
+              key={`${panelFaq.id}|${panelFaq.updated_at}`}
+              faq={panelFaq}
+              number={
+                panelFaq.service_id === null
+                  ? undefined
+                  : activeNumbers(rowsFor(faqList, panelFaq.service_id)).get(
+                      panelFaq.id,
+                    )
+              }
+              serviceNames={serviceNames}
+              onClose={() => setPanel(null)}
+            />
+          )}
+        </div>
+      </div>
     </div>
   );
 }

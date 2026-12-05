@@ -1,5 +1,3 @@
-import { SERVER_NOT_READY } from "../api/stage4.js";
-
 const STALE_TEXT =
   "Data ini sudah diubah admin lain sejak Anda membukanya. Daftar sudah dimuat ulang; periksa lalu ulangi perubahan Anda.";
 
@@ -10,9 +8,6 @@ const STALE_TEXT =
 export function describeSaveError(error, { staleEdit = true } = {}) {
   if (error.code === "api.conflict" && staleEdit) {
     return STALE_TEXT;
-  }
-  if (error.code === SERVER_NOT_READY || error.code === "api.route_not_found") {
-    return "Perubahan belum bisa disimpan: fitur ini menunggu server tahap 4.";
   }
   const reference = error.refCode ? ` Kode ${error.refCode}.` : "";
   return `${error.message ?? "Gagal menyimpan."}${reference}`;

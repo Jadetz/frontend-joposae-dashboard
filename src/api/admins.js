@@ -1,11 +1,9 @@
 import { apiDelete, apiGet, apiPost } from "./client.js";
-import { requireStage4 } from "./stage4.js";
 
 // Kelola admin endpoints (MD/kontrak-api-tahap-4.md section 6). The server only lets an owner in;
 // hiding the page from engineers is just display.
 
-export const fetchAdmins = (signal) =>
-  requireStage4(apiGet("/api/admins", { signal }), Array.isArray);
+export const fetchAdmins = (signal) => apiGet("/api/admins", { signal });
 
 // role: "owner" or "engineer". The server lowercases the email and checks the domain rule.
 export const inviteAdmin = (email, role) =>
