@@ -23,3 +23,20 @@ export const CONSULTATION_STATUSES = {
     chipClass: "bg-neutral-soft ring-neutral-line text-neutral-ink",
   },
 };
+
+// Where an admin may move a consultation (PRD Konsultasi, MD/kontrak-api-tahap-4.md section 5).
+// Selesai and Batal are final. link_generated is written by the bot only, never offered here.
+// The server checks the same rule; this list only decides which buttons appear.
+export const NEXT_STATUSES = {
+  link_generated: ["pending", "closed", "cancelled"],
+  pending: ["closed", "cancelled"],
+  closed: [],
+  cancelled: [],
+};
+
+// Why a consultation was cancelled. Batal must carry one of these.
+export const CANCEL_REASONS = {
+  no_message: "Tidak ada pesan dari pelanggan",
+  customer_cancelled: "Pelanggan batal",
+  duplicate: "Dobel dengan konsultasi lain",
+};

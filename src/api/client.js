@@ -78,3 +78,17 @@ export function apiPatch(path, data = {}) {
     body: JSON.stringify(data),
   });
 }
+// PUTs a JSON body that replaces a whole list (the new order of services or FAQs).
+export function apiPut(path, data = {}) {
+  return request(path, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+}
+// DELETEs without a body (Batalkan an invitation).
+export function apiDelete(path) {
+  return request(path, { method: "DELETE" });
+}
