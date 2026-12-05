@@ -11,15 +11,15 @@ const formatDate = (iso) =>
 // so the row can be reached with a keyboard.
 function ConsultationTable({ consultations, selectedId, onSelect }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-card shadow-card">
+    <div className="overflow-x-auto rounded-2xl border border-line border-b-line-strong bg-card shadow-card">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-line text-muted">
+        <thead className="border-b border-divider text-xs font-bold tracking-widest text-muted uppercase">
           <tr>
-            <th className="px-4 py-2.5 font-medium">ID</th>
-            <th className="px-4 py-2.5 font-medium">Nama</th>
-            <th className="px-4 py-2.5 font-medium">Layanan</th>
-            <th className="px-4 py-2.5 font-medium">Status</th>
-            <th className="px-4 py-2.5 font-medium">Dibuat</th>
+            <th className="px-5 py-3">ID</th>
+            <th className="px-5 py-3">Nama</th>
+            <th className="px-5 py-3">Layanan</th>
+            <th className="px-5 py-3">Status</th>
+            <th className="px-5 py-3">Dibuat</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-divider-soft">
@@ -30,10 +30,10 @@ function ConsultationTable({ consultations, selectedId, onSelect }) {
                 selectedId === consultation.consultation_id ? "bg-selected" : ""
               }
             >
-              <td className="px-4 py-2.5 text-muted">
+              <td className="px-5 py-3 text-muted">
                 #{consultation.consultation_id}
               </td>
-              <td className="px-4 py-2.5">
+              <td className="px-5 py-3">
                 <button
                   type="button"
                   aria-pressed={selectedId === consultation.consultation_id}
@@ -43,13 +43,13 @@ function ConsultationTable({ consultations, selectedId, onSelect }) {
                   {consultation.display_name ?? "Tanpa nama"}
                 </button>
               </td>
-              <td className="px-4 py-2.5">
+              <td className="px-5 py-3">
                 {consultation.service_name ?? "Umum"}
               </td>
-              <td className="px-4 py-2.5">
+              <td className="px-5 py-3">
                 <StatusChip status={consultation.consultation_status} />
               </td>
-              <td className="px-4 py-2.5 text-muted">
+              <td className="px-5 py-3 text-muted">
                 {formatDate(consultation.created_at)}
               </td>
             </tr>

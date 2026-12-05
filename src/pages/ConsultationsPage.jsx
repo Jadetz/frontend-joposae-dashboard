@@ -120,7 +120,13 @@ function ConsultationsPage() {
         </p>
       )}
       {view === "ready" && (
-        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        // The second column exists only while a row is open: with no detail panel the table card
+        // and its columns use the full width instead of leaving an empty 360 px strip on the right.
+        <div
+          className={`grid grid-cols-1 items-start gap-5 ${
+            selected ? "xl:grid-cols-[minmax(0,1fr)_360px]" : ""
+          }`}
+        >
           {visibleConsultations.length === 0 ? (
             <p className="rounded-lg bg-sunken p-4 text-sm text-muted inset-shadow-sunken">
               Belum ada konsultasi di daftar ini.
