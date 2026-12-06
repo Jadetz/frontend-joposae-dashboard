@@ -1,10 +1,43 @@
-import { CONSULTATION_STATUSES } from "../../lib/consultationStatus.js";
-import { originText, SESSION_CHIPS } from "../../lib/chatLabels.js";
+import { useState } from "react";
+import { originText, sessionChip } from "../../lib/chatLabels.js";
 import { formatClock, formatDayClock } from "../../lib/formatTime.js";
+import Badge from "../Badge.jsx";
+import Card from "../Card.jsx";
+import StatusChip from "../StatusChip.jsx";
 
-// Right column (or the sheet below 1280 px): the running session, the session history, and the
-// consultations. The history cannot be clicked yet (tahap 7) and "Buat konsultasi manual"
-// comes in tahap 8 (brief tahap 5, Ditunda).
+// The cards under the contact list and the chat (Ja's layout C, 2026-12-06): the running session
+// and the consultations stacked under the contact column, the session history under the chat
+// column. The history cannot be clicked yet (tahap 7) and "Buat konsultasi manual" comes in
+// tahap 8 (brief tahap 5, Ditunda).
+
+// Long lists start with this many rows; the rest opens on request
+const PREVIEW_COUNT = 4;
+
+// The first PREVIEW_COUNT items, and a button that shows or hides the rest.
+// unit: what the hidden rows are called in the button ("sesi", "konsultasi").
+function FoldedList({ items, unit, renderItem }) {
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? items : items.slice(0, PREVIEW_COUNT);
+  const hidden = items.length - PREVIEW_COUNT;
+  return (
+    <>
+      <ul className="flex flex-col gap-2.5">{shown.map(renderItem)}</ul>
+      {hidden > 0 && (
+        <button
+          type="button"
+          aria-expanded={showAll}
+          onClick={() => setShowAll((current) => !current)}
+          className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-line-strong bg-white px-4 text-sm font-semibold text-navy hover:bg-sunken"
+        >
+          {showAll
+            ? "Tampilkan lebih sedikit"
+            : `Lihat selengkapnya (${hidden} ${unit} lagi)`}
+        </button>
+      )}
+    </>
+  );
+}
+
 function Field({ label, children }) {
   return (
     <div className="flex flex-col gap-0.5">
@@ -14,14 +47,23 @@ function Field({ label, children }) {
   );
 }
 
-function ActiveSession({ active, session }) {
+function ActiveSessionCard({ active, session }) {
+  if (active === null) {
+    return (
+      <Card title="Sesi berjalan">
+        <p className="text-sm text-muted italic">
+          Pelanggan ini sedang tidak punya sesi yang berjalan dengan bot.
+        </p>
+      </Card>
+    );
+  }
   const handedOff = active.close_label === "handed_off";
   return (
-    <section className="flex flex-col gap-3">
-      <h3 className="flex justify-between text-base font-extrabold text-heading">
-        Sesi berjalan <span>#{active.id}</span>
-      </h3>
-      <dl className="flex flex-col gap-2.5">
+    <Card
+      title="Sesi berjalan"
+      action={<span className="text-base font-extrabold">#{active.id}</span>}
+    >
+      <dl className="flex flex-col gap-3">
         {session && <Field label="Asal">{originText(session)}</Field>}
         {session && (
           <Field label="Mulai">{formatDayClock(session.started_at)}</Field>
@@ -32,10 +74,10 @@ function ActiveSession({ active, session }) {
         <Field label="Tutup otomatis">
           {active.auto_close_at
             ? `Setelah ${formatClock(active.auto_close_at)} kalau diam`
-            : "Belum diketahui (bot belum pernah jalan)"}
+            : "Belum diketahui, bot belum pernah jalan"}
         </Field>
       </dl>
-      <p className="rounded-xl bg-sunken p-3 text-sm text-secondary inset-shadow-sunken">
+      <p className="mt-4 rounded-xl bg-sunken p-3 text-sm text-secondary italic inset-shadow-sunken">
         Kalau nanti ditutup, labelnya{" "}
         <strong>{handedOff ? "dialihkan ke admin" : "selesai di bot"}</strong>,
         karena{" "}
@@ -44,98 +86,111 @@ function ActiveSession({ active, session }) {
           : "belum ada link konsultasi"}
         .
       </p>
-    </section>
+    </Card>
   );
 }
 
-function ContactDetailPanel({ detail }) {
-  if (detail === null) {
-    return <p className="text-sm text-muted">Memuat detail…</p>;
-  }
-  const { sessions, active_session: active } = detail;
-  const consultations = sessions.flatMap((session) =>
-    session.consultations.map((consultation) => ({
-      ...consultation,
-      sessionId: session.id,
-    })),
-  );
-
+function HistoryCard({ sessions }) {
   return (
-    <div className="flex flex-col gap-5">
-      {active ? (
-        <ActiveSession
-          active={active}
-          session={sessions.find((session) => session.id === active.id)}
-        />
-      ) : (
-        <p className="rounded-xl bg-sunken p-3 text-sm text-secondary inset-shadow-sunken">
-          Tidak ada sesi berjalan.
-        </p>
-      )}
+    <Card
+      title="Riwayat sesi"
+      subtitle="Sesi terbaru ada di paling atas. Membuka satu sesi dengan sekali klik menyusul di tahap 7."
+    >
+      <FoldedList
+        items={sessions}
+        unit="sesi"
+        renderItem={(session) => {
+          const chip = sessionChip(session.status);
+          return (
+            <li
+              key={session.id}
+              className="flex flex-col gap-1.5 rounded-xl bg-field px-4 py-3.5 ring-1 ring-divider ring-inset"
+            >
+              <span className="text-sm">
+                <strong className="text-heading">#{session.id}</strong>{" "}
+                <span className="text-secondary">{originText(session)}</span>
+              </span>
+              <span className="text-xs text-muted">
+                {formatDayClock(session.started_at)}
+              </span>
+              <Badge tone={chip.tone}>{chip.label}</Badge>
+            </li>
+          );
+        }}
+      />
+    </Card>
+  );
+}
 
-      <section className="flex flex-col gap-2 border-t border-divider pt-4">
-        <h3 className="text-base font-extrabold text-heading">Riwayat sesi</h3>
-        <p className="text-xs text-muted">
-          {sessions.length} sesi terakhir. Klik untuk fokus ke satu sesi
-          menyusul di tahap 7.
+function ConsultationsCard({ sessions }) {
+  // Newest first, like the history: sessions come newest first, consultations inside by id
+  const consultations = sessions
+    .flatMap((session) =>
+      session.consultations.map((consultation) => ({
+        ...consultation,
+        sessionId: session.id,
+      })),
+    )
+    .sort((a, b) => b.id - a.id);
+  return (
+    <Card
+      title="Konsultasi terkait"
+      subtitle="Permintaan konsultasi pelanggan ini, yang terbaru di paling atas."
+    >
+      {consultations.length === 0 ? (
+        <p className="text-sm text-muted italic">
+          Pelanggan ini belum pernah meminta konsultasi dengan admin.
         </p>
-        <ul className="flex flex-col divide-y divide-divider">
-          {sessions.map((session) => {
-            const chip = SESSION_CHIPS[session.status];
+      ) : (
+        <FoldedList
+          items={consultations}
+          unit="konsultasi"
+          renderItem={(consultation) => {
             return (
-              <li key={session.id} className="flex flex-col gap-1 py-2.5">
-                <span className="text-sm">
-                  <strong className="text-heading">#{session.id}</strong>{" "}
-                  <span className="text-secondary">{originText(session)}</span>
+              <li
+                key={consultation.id}
+                className="flex flex-col gap-1.5 rounded-xl bg-field px-4 py-3.5 text-sm ring-1 ring-divider ring-inset"
+              >
+                <span className="font-bold text-heading">
+                  #{consultation.id} ·{" "}
+                  {consultation.service_name ?? "Konsultasi umum"}
                 </span>
                 <span className="text-xs text-muted">
-                  {formatDayClock(session.started_at)}
+                  sesi #{consultation.sessionId} ·{" "}
+                  {formatDayClock(consultation.created_at)}
                 </span>
-                <span
-                  className={`self-start rounded-full px-2 py-px text-xs font-bold ring-1 ring-inset ${chip.tone}`}
-                >
-                  {chip.label}
-                </span>
+                <StatusChip status={consultation.status} />
               </li>
             );
-          })}
-        </ul>
-      </section>
+          }}
+        />
+      )}
+    </Card>
+  );
+}
 
-      <section className="flex flex-col gap-2 border-t border-divider pt-4">
-        <h3 className="text-base font-extrabold text-heading">
-          Konsultasi terkait
-        </h3>
-        {consultations.length === 0 ? (
-          <p className="text-sm text-muted">Belum ada konsultasi.</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {consultations.map((consultation) => {
-              const status = CONSULTATION_STATUSES[consultation.status];
-              return (
-                <li
-                  key={consultation.id}
-                  className="flex flex-col gap-1 text-sm"
-                >
-                  <span className="font-bold text-heading">
-                    #{consultation.id} ·{" "}
-                    {consultation.service_name ?? "Konsultasi umum"}
-                  </span>
-                  <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-                    <span
-                      className={`rounded-full px-2 py-px font-bold ring-1 ring-inset ${status?.chipClass ?? ""}`}
-                    >
-                      {status?.label ?? consultation.status}
-                    </span>
-                    sesi #{consultation.sessionId} ·{" "}
-                    {formatDayClock(consultation.created_at)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+// detail: GET /api/chats/:contactId, or null while it loads
+function ContactDetailPanel({ detail }) {
+  if (detail === null) {
+    return (
+      <p role="status" className="text-sm text-muted italic">
+        Memuat detail pelanggan…
+      </p>
+    );
+  }
+  const { sessions, active_session: active } = detail;
+  // Same columns and gap as the row above in ChatsPage, so the card edges line up with the
+  // contact list and the chat. Below 1024 px everything stacks in reading order.
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)]">
+      <div className="flex min-w-0 flex-col gap-4">
+        <ActiveSessionCard
+          active={active}
+          session={sessions.find((session) => session.id === active?.id)}
+        />
+        <ConsultationsCard sessions={sessions} />
+      </div>
+      <HistoryCard sessions={sessions} />
     </div>
   );
 }

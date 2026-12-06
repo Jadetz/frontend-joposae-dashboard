@@ -24,16 +24,10 @@ export const ERROR_TITLES = {
   "auth.access_revoked": "Login ditolak: akses sudah dicabut",
 };
 
-// Error level chip (index.css: critical -> danger, warning -> warning)
+// Error level badge (index.css: critical -> danger, warning -> warning)
 export const ERROR_LEVELS = {
-  critical: {
-    label: "Kritis",
-    chipClass: "bg-danger-soft ring-danger-line text-danger-ink",
-  },
-  warning: {
-    label: "Peringatan",
-    chipClass: "bg-warning-soft ring-warning-line text-warning-ink",
-  },
+  critical: { label: "Kritis", tone: "danger" },
+  warning: { label: "Peringatan", tone: "warning" },
 };
 
 export const ERROR_SOURCES = {

@@ -12,7 +12,7 @@ function Card({ title, subtitle, action, className = "", children }) {
               <h3 className="text-base font-bold text-heading">{title}</h3>
             )}
             {subtitle && (
-              <p className="mt-0.5 text-sm text-muted">{subtitle}</p>
+              <p className="mt-0.5 text-sm text-muted italic">{subtitle}</p>
             )}
           </div>
           {action}

@@ -6,13 +6,11 @@ import {
 } from "../../lib/formStyles.js";
 import { formatDayClock } from "../../lib/formatTime.js";
 import { describeSaveError } from "../../lib/saveErrors.js";
+import Badge from "../Badge.jsx";
 
 const ROLE_LABELS = { owner: "Owner", engineer: "Engineer" };
-// Owner avatars and chips are amber, engineer ones blue (index.css: avatar-owner, info tone).
-const ROLE_CHIP = {
-  owner: "bg-warning-soft text-brand-ink ring-warning-line",
-  engineer: "bg-info-soft text-info-ink ring-info-line",
-};
+// Owner avatars are amber and engineer ones blue; the role badge uses dark shades of the same
+// colours (Badge tones owner / engineer, index.css status map).
 const ROLE_AVATAR = {
   owner: "bg-avatar-owner text-brand-ink",
   engineer: "bg-info-soft text-info-ink",
@@ -88,11 +86,11 @@ function AdminRow({ admin, action, onDone }) {
       <div className="min-w-0 flex-1 basis-56">
         <p className="flex flex-wrap items-center gap-2">
           <span className="font-bold break-all text-heading">{label}</span>
-          <span
-            className={`rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${ROLE_CHIP[admin.role]}`}
-          >
-            {ROLE_LABELS[admin.role] ?? admin.role}
-          </span>
+          <Badge tone={admin.role}>
+            {Object.hasOwn(ROLE_LABELS, admin.role)
+              ? ROLE_LABELS[admin.role]
+              : admin.role}
+          </Badge>
         </p>
         {admin.name && (
           <p className="text-sm break-all text-secondary">{admin.email}</p>

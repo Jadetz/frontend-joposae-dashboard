@@ -1,3 +1,4 @@
+import Badge from "../Badge.jsx";
 import MoveButtons from "../MoveButtons.jsx";
 
 // Warning line under a service name: amber text with a small ring icon (layanan.png).
@@ -88,9 +89,7 @@ function ServiceRow({
 
       <div className="flex flex-wrap items-center gap-3">
         {service.faq_count === 0 ? (
-          <span className="rounded-full bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger-ink ring-1 ring-danger-line ring-inset">
-            Belum ada FAQ
-          </span>
+          <Badge tone="danger">Belum ada FAQ</Badge>
         ) : (
           <span className="text-sm text-muted">{service.faq_count} FAQ</span>
         )}

@@ -97,26 +97,47 @@
   --color-success-line: #c3e0d1;
   --color-success-ink: #24674a;
 
+  /* ---------- Status badges: solid fill, white bold text (PRD Tampilan) ---------- */
+  --color-badge-success: #16853e; /* 4.7:1 with white */
+  --color-badge-info: #2e66d6; /* 5.3:1 */
+  --color-badge-bot: #0f7c8c; /* 4.9:1 */
+  --color-badge-progress: #7c3aed; /* 5.7:1 */
+  --color-badge-warning: #eab308; /* 1.9:1, kept bright on purpose (Ja, 2026-12-06) */
+  --color-badge-stop: #b45309; /* 5.0:1 */
+  --color-badge-danger: #c42121; /* 5.9:1 */
+
   /*
-   * Which tone each status uses. Chip classes:
-   *   bg-<tone>-soft ring-1 ring-inset ring-<tone>-line text-<tone>-ink
+   * Which badge tone each status uses (MD/badge-status-solid.md). Badge.jsx holds the classes:
+   *   bg-badge-<tone> text-white, a box 26 px high with 8 px corners.
+   * Labels that are not a status (service name, filter, Data contoh) keep the soft style:
+   * bg-<tone>-soft ring-1 ring-inset ring-<tone>-line text-<tone>-ink.
+   *
+   * Solid by Ja's call on 2026-12-06, although not a status
+   *   admin role owner    -> brand            (primary-button orange; ~2:1 with white, on purpose)
+   *   admin role engineer -> info-strong-ink  (dark blue, like the engineer avatar; 10.6:1)
+   *   "Hanya pantau" (chat header)  -> warning
    *
    * Consultation status (Konsultasi page)
    *   link_generated "Link terkirim"     -> info
-   *   pending        "Sedang ditangani"  -> info-strong
+   *   pending        "Sedang ditangani"  -> progress
    *   closed         "Selesai"           -> success
-   *   cancelled      "Batal"             -> neutral
+   *   cancelled      "Batal"             -> danger
    *   aging "Perlu dicek"                -> warning
    *   aging "Terlambat"                  -> danger
    *
+   * Session status (Percakapan)
+   *   active     "Aktif"               -> success
+   *   closed     "Selesai di bot"      -> bot
+   *   handed_off "Dialihkan ke admin"  -> info
+   *
    * Session reason tags (Percakapan, Per sesi)
    *   bot couldn't answer                -> danger
-   *   didn't choose / stopped at screen  -> neutral
+   *   didn't choose / stopped at screen  -> stop
    *   after reading the answer           -> success
    *   handed off to admin                -> info
    *   still active                       -> success
    *
-   * Reply source chip (bot bubble)
+   * Reply source (bot bubble)
    *   llm         "Template dipilih AI"         -> info
    *   backup_rule "Aturan cadangan · AI gagal"  -> warning
    *
@@ -124,7 +145,10 @@
    *   critical "Kritis"     -> danger
    *   warning  "Peringatan" -> warning
    *
-   * FAQ history diff
+   * Service content
+   *   "Belum ada FAQ" (Layanan), "Kosong" (FAQ filter) -> danger
+   *
+   * FAQ history diff (soft, not a badge)
    *   deleted words -> bg-danger-soft text-danger-ink line-through
    *   added words   -> bg-success-soft text-success-ink
    */

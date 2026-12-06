@@ -30,7 +30,7 @@ function ContactList({
   return (
     <section
       aria-label="Daftar pelanggan"
-      className={`min-w-0 flex-col overflow-hidden rounded-2xl border border-line border-b-line-strong bg-card shadow-card lg:max-h-[calc(100dvh-12rem)] ${className}`}
+      className={`min-w-0 flex-col overflow-hidden rounded-2xl border border-line border-b-line-strong bg-card shadow-card ${className}`}
     >
       <div className="flex flex-col gap-3 border-b border-divider p-4">
         <label className="flex flex-col gap-1.5 text-sm font-bold text-secondary">
@@ -59,9 +59,9 @@ function ContactList({
           </span>
         </label>
         {searching ? (
-          <p className="text-xs text-muted">
-            Hasil pencarian, maksimal 50. Angka saja minimal 4 digit dicari di
-            nomor.
+          <p className="text-xs text-muted italic">
+            Menampilkan paling banyak 50 hasil. Ketik minimal 4 angka untuk
+            mencari berdasarkan nomor.
           </p>
         ) : (
           <div
