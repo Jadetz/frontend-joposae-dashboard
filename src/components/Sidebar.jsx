@@ -15,6 +15,21 @@ function NavBadge({ badge, count, isActive }) {
   if (!count) {
     return null;
   }
+  // Percakapan: a green dot with "2 aktif" instead of a round number (percakapan-live.png)
+  if (badge.live) {
+    return (
+      <span className="ml-auto inline-flex items-center gap-1.5 text-xs font-bold text-success-ink">
+        <span
+          aria-hidden="true"
+          className="size-1.75 rounded-full bg-dot-live"
+        />
+        <span aria-hidden="true">{count} aktif</span>
+        <span className="sr-only">
+          {count} {badge.label}
+        </span>
+      </span>
+    );
+  }
   let tone = isActive ? "bg-navy/10 text-navy" : "bg-white text-navy";
   if (badge.alert) {
     tone = "bg-dot-problem text-white";

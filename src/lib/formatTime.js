@@ -44,8 +44,44 @@ const weekdayFormat = new Intl.DateTimeFormat("id-ID", {
   weekday: "short",
 });
 
+// en-CA writes dates as 2026-11-27, which compares as text: the WIB calendar day of a moment
+const dayKeyFormat = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const DAY = 24 * 60 * MINUTE;
+const wibDayKey = (time) => dayKeyFormat.format(new Date(time));
+
 // "20.04"
 export const formatClock = (time) => clockFormat.format(new Date(time));
+
+// "4 Nov"
+export const formatShortDate = (time) => shortDateFormat.format(new Date(time));
+
+// Live chat contact list: "10.32" today, "Kemarin", "Sab" within the week, else "4 Nov".
+// now: when the list was loaded (see minutesBetween for why the clock is not read here).
+export const formatChatListTime = (time, now) => {
+  const key = wibDayKey(time);
+  if (key === wibDayKey(now)) {
+    return formatClock(time);
+  }
+  if (key === wibDayKey(new Date(now) - DAY)) {
+    return "Kemarin";
+  }
+  if (new Date(now) - new Date(time) < 6 * DAY) {
+    return weekdayFormat.format(new Date(time));
+  }
+  return formatShortDate(time);
+};
+
+// Day line inside a chat: "Senin, 2 Nov"
+export const formatDayHeading = (time) => dayFormat.format(new Date(time));
+
+// True when two moments fall on different WIB days (a new day line in the chat)
+export const isOtherWibDay = (first, second) =>
+  wibDayKey(first) !== wibDayKey(second);
 
 // "Rab, 4 Nov, 09.30"
 export const formatDayClock = (time) => dayClockFormat.format(new Date(time));

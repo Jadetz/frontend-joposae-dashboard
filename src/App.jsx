@@ -5,6 +5,7 @@ import SessionCheckScreen from "./components/SessionCheckScreen.jsx";
 import { useLoadingIndicator } from "./hooks/useLoadingIndicator.js";
 import AppLayout from "./layouts/AppLayout.jsx";
 import AdminsPage from "./pages/AdminsPage.jsx";
+import ChatsPage from "./pages/ChatsPage.jsx";
 import ConsultationsPage from "./pages/ConsultationsPage.jsx";
 import FaqPage from "./pages/FaqPage.jsx";
 import HealthPage from "./pages/HealthPage.jsx";
@@ -13,6 +14,7 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ServicesPage from "./pages/ServicesPage.jsx";
 import StartupErrorPage from "./pages/StartupErrorPage.jsx";
 import SummaryPage from "./pages/SummaryPage.jsx";
+import LiveSocketProvider from "./realtime/LiveSocketProvider.jsx";
 
 function App() {
   const { status } = useAuth();
@@ -34,8 +36,16 @@ function App() {
         <Route path="login" element={<LoginPage />} />
       </Route>
       <Route element={<RequireAuth />}>
-        <Route element={<AppLayout />}>
+        {/* One live chat socket for the whole signed-in session; it closes on logout */}
+        <Route
+          element={
+            <LiveSocketProvider>
+              <AppLayout />
+            </LiveSocketProvider>
+          }
+        >
           <Route index element={<SummaryPage />} />
+          <Route path="percakapan" element={<ChatsPage />} />
           <Route path="konsultasi" element={<ConsultationsPage />} />
           <Route path="kesehatan" element={<HealthPage />} />
           <Route path="layanan" element={<ServicesPage />} />

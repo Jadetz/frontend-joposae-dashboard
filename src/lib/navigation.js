@@ -1,14 +1,24 @@
 // Sidebar menu in groups. An item with "to" opens a page; an item with "stage" has no page yet.
 // ownerOnly groups are hidden from engineers. Display only: the server checks the role (requireOwner).
 // badge: which number of GET /api/nav/badges the item shows, the words a screen reader says after
-// it, and alert for the red style (something is broken, not just waiting).
+// it, and alert for the red style (something is broken, not just waiting). live: the green
+// "N aktif" style of Percakapan (customers talking to the bot right now, kontrak tahap 5 section 7).
 
 export const NAV_GROUPS = [
   {
     label: "Admin",
     items: [
       { label: "Ringkasan", to: "/" },
-      { label: "Percakapan", stage: 5 },
+      {
+        label: "Percakapan",
+        to: "/percakapan",
+        badge: {
+          key: "active_conversations",
+          label: "pelanggan lagi aktif",
+          alert: false,
+          live: true,
+        },
+      },
       {
         label: "Konsultasi",
         to: "/konsultasi",
