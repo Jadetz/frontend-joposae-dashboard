@@ -69,21 +69,20 @@ export const sessionLine = (session) => {
     : "selesai di bot";
 };
 
-// Status chip of the open chat and of the session history
-export const SESSION_CHIPS = {
-  active: {
-    label: "Aktif",
-    tone: "bg-success-soft text-success-ink ring-success-line",
-  },
-  closed: {
-    label: "Selesai di bot",
-    tone: "bg-neutral-soft text-neutral-ink ring-neutral-line",
-  },
-  handed_off: {
-    label: "Dialihkan ke admin",
-    tone: "bg-warning-soft text-warning-ink ring-warning-line",
-  },
+// Status badge of the open chat and of the session history (index.css status map)
+const SESSION_CHIPS = {
+  active: { label: "Aktif", tone: "success" },
+  closed: { label: "Selesai di bot", tone: "bot" },
+  handed_off: { label: "Dialihkan ke admin", tone: "info" },
 };
+
+// Label and tone for a session status from the API. Object.hasOwn, not SESSION_CHIPS[status]:
+// a value like "constructor" would otherwise return the prototype's and skip the fallback.
+// An unknown status shows its raw value (React prints it as text) in the soft neutral badge.
+export const sessionChip = (status) =>
+  Object.hasOwn(SESSION_CHIPS, status)
+    ? SESSION_CHIPS[status]
+    : { label: status, tone: null };
 
 export const CLOSED_BY = {
   bot: "ditutup bot",

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { formatDayClock } from "../../lib/formatTime.js";
 import {
   ERROR_FILTERS,
-  ERROR_LEVELS,
   ERROR_SOURCES,
   ERROR_TITLES,
 } from "../../lib/healthLabels.js";
@@ -10,20 +9,7 @@ import Card from "../Card.jsx";
 import SectionBody from "../SectionBody.jsx";
 import SkeletonLines from "../SkeletonLines.jsx";
 import ErrorDetailDialog from "./ErrorDetailDialog.jsx";
-
-function LevelChip({ level }) {
-  const { label, chipClass } = ERROR_LEVELS[level] ?? {
-    label: level,
-    chipClass: "bg-neutral-soft ring-neutral-line text-neutral-ink",
-  };
-  return (
-    <span
-      className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ring-1 ring-inset ${chipClass}`}
-    >
-      {label}
-    </span>
-  );
-}
+import LevelChip from "./LevelChip.jsx";
 
 // The list per code and source from GET /api/health/errors?hours=24.
 // A row opens the detail panel; "Tandai sudah dicek" there works per code (brief, celah 7).

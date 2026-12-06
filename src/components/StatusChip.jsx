@@ -1,21 +1,14 @@
 import { CONSULTATION_STATUSES } from "../lib/consultationStatus.js";
+import Badge from "./Badge.jsx";
 
-// Used when the API sends a status this dashboard does not know yet.
-const UNKNOWN_STATUS_CLASS =
-  "bg-neutral-soft ring-neutral-line text-neutral-ink";
-
+// Consultation status as a badge. A status this dashboard does not know yet shows its raw value
+// in Badge's soft neutral fallback. Object.hasOwn keeps "constructor" and the like out.
 function StatusChip({ status }) {
-  const { label, chipClass } = CONSULTATION_STATUSES[status] ?? {
-    label: status,
-    chipClass: UNKNOWN_STATUS_CLASS,
-  };
-  return (
-    <span
-      className={`inline-block rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset whitespace-nowrap ${chipClass}`}
-    >
-      {label}
-    </span>
-  );
+  const known = Object.hasOwn(CONSULTATION_STATUSES, status);
+  const { label, tone } = known
+    ? CONSULTATION_STATUSES[status]
+    : { label: status, tone: null };
+  return <Badge tone={tone}>{label}</Badge>;
 }
 
 export default StatusChip;

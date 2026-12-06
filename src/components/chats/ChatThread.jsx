@@ -1,9 +1,10 @@
 import { useLoadingIndicator } from "../../hooks/useLoadingIndicator.js";
 import { buildTimeline } from "../../lib/chatTimeline.js";
-import { SESSION_CHIPS } from "../../lib/chatLabels.js";
+import { sessionChip } from "../../lib/chatLabels.js";
 import { formatClock } from "../../lib/formatTime.js";
 import SectionError from "../SectionError.jsx";
 import SkeletonLines from "../SkeletonLines.jsx";
+import Badge from "../Badge.jsx";
 import ContactAvatar from "./ContactAvatar.jsx";
 import LiveIndicator from "./LiveIndicator.jsx";
 import MessageBubble from "./MessageBubble.jsx";
@@ -15,13 +16,14 @@ const LOAD_OLDER_MARGIN_PX = 120;
 // Middle column: who, the chat, and the "monitor only" footer. No input box: the PRD says the
 // dashboard only watches, every reply comes from the bot.
 // contact: { name, masked_number, id_kind } from the card or the detail. thread: useChatThread.
+// className: the height ChatsPage gives both top columns, so they line up.
 function ChatThread({
   contact,
   sessionStatus,
   thread,
   connection,
   onBack,
-  onOpenDetail,
+  className,
 }) {
   const showSkeleton = useLoadingIndicator(thread.view === "loading");
   const view = showSkeleton ? "loading" : thread.view;
@@ -33,7 +35,7 @@ function ChatThread({
           thread.hasMoreBefore,
         )
       : [];
-  const chip = SESSION_CHIPS[sessionStatus];
+  const chip = sessionStatus ? sessionChip(sessionStatus) : null;
 
   // The scroll box is column-reverse: scrollTop is 0 at the newest message and goes negative
   // upward, so new messages stay in view and an older page never pushes the view around.
@@ -48,7 +50,7 @@ function ChatThread({
   return (
     <section
       aria-label="Isi chat"
-      className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line border-b-line-strong bg-card shadow-card"
+      className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line border-b-line-strong bg-card shadow-card ${className}`}
     >
       <div className="flex flex-wrap items-center gap-3 border-b border-divider px-4 py-3.5">
         {/* Phone chat screen (percakapan-live-hp.png): back to the list, and the live mark that
@@ -91,23 +93,8 @@ function ChatThread({
             </span>
           </div>
         </div>
-        {chip && (
-          <span
-            className={`rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap ring-1 ring-inset ${chip.tone}`}
-          >
-            {chip.label}
-          </span>
-        )}
-        <span className="rounded-full bg-neutral-soft px-2.5 py-1 text-xs font-bold whitespace-nowrap text-neutral-ink ring-1 ring-neutral-line ring-inset">
-          Hanya pantau
-        </span>
-        <button
-          type="button"
-          onClick={onOpenDetail}
-          className="inline-flex min-h-9 items-center rounded-lg border border-line-strong bg-white px-3 text-xs font-semibold text-navy hover:bg-sunken xl:hidden"
-        >
-          Detail sesi
-        </button>
+        {chip && <Badge tone={chip.tone}>{chip.label}</Badge>}
+        <Badge tone="warning">Hanya pantau</Badge>
       </div>
 
       {connection.status === "reconnecting" && (
@@ -128,7 +115,7 @@ function ChatThread({
 
       <div
         onScroll={handleScroll}
-        className="flex h-[calc(100dvh-15rem)] min-h-80 flex-col-reverse overflow-y-auto bg-sunken lg:h-[calc(100dvh-17rem)]"
+        className="flex h-[calc(100dvh-15rem)] min-h-80 flex-col-reverse overflow-y-auto bg-sunken lg:h-auto lg:min-h-0 lg:grow"
       >
         <div className="flex flex-col gap-2.5 px-4 py-4 sm:px-5">
           {thread.hasMoreBefore && (

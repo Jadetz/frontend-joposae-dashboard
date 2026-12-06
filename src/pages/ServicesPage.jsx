@@ -96,7 +96,7 @@ function ServicesPage() {
       <PageHeader
         eyebrow="Isi menu bot"
         title="Layanan"
-        note="Urutan di sini = urutan nomor di menu bot"
+        note="Urutan layanan di halaman ini menjadi urutan nomor yang dilihat pelanggan di menu bot."
         busy={services.busy}
         onReload={reload}
         aside={

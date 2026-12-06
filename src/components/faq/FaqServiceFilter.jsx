@@ -1,3 +1,5 @@
+import Badge from "../Badge.jsx";
+
 // Left column of the FAQ page: pick a service, all services, or FAQ umum.
 // Counts are active FAQs, the ones the bot shows. filter: "all", "general", or a service id.
 function FilterButton({ selected, onClick, children }) {
@@ -51,9 +53,7 @@ function FaqServiceFilter({ services, faqs, filter, onChange }) {
               )}
             </span>
             {count === 0 ? (
-              <span className="shrink-0 rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger-ink ring-1 ring-danger-line ring-inset">
-                Kosong
-              </span>
+              <Badge tone="danger">Kosong</Badge>
             ) : (
               <span className="text-muted">{count}</span>
             )}

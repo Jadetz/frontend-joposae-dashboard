@@ -334,13 +334,13 @@ function ViewSwitch({ value, onChange }) {
 
 const subtitleFor = (data) => {
   if (!data) {
-    return "Klik satu hari untuk rinciannya";
+    return "Klik satu hari untuk melihat rinciannya.";
   }
   const total = data.days.reduce((sum, day) => sum + dayTotal(day), 0);
   // 30 days scroll sideways (see BarChart), so the subtitle says where the older days are
   const scroll =
-    data.days.length > 7 ? " · geser ke kiri untuk hari sebelumnya" : "";
-  return `${total} percakapan · angka di atas = total per hari · klik satu hari untuk rinciannya${scroll}`;
+    data.days.length > 7 ? " Geser ke kiri untuk melihat hari sebelumnya." : "";
+  return `${total} percakapan. Angka di atas tiap batang menunjukkan total percakapan hari itu, dan satu hari bisa diklik untuk melihat rinciannya.${scroll}`;
 };
 
 // "Percakapan per hari", from GET /api/stats/daily: one row per WIB day, empty days as zeros.

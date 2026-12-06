@@ -1,15 +1,13 @@
-import { useState } from "react";
 import { useChatThread } from "../../hooks/useChatThread.js";
 import ChatThread from "./ChatThread.jsx";
 import ContactDetailPanel from "./ContactDetailPanel.jsx";
-import DetailSheet from "./DetailSheet.jsx";
 
-// The open chat: the middle column plus the detail panel (third column from 1280 px, a sheet
-// below that). Mounted with key={contactId}, so another contact starts from a clean state.
-// card: the contact card from the list, shown in the header until the detail arrives.
-function ChatView({ contactId, card, connection, onBack }) {
+// The open chat: the chat column next to the contact list, and under both of them the detail
+// cards (session, history, consultations). Mounted with key={contactId}, so another contact
+// starts from a clean state. card: the contact card from the list, shown until the detail arrives.
+// columnClassName: the shared height of the two top columns, set by ChatsPage.
+function ChatView({ contactId, card, connection, onBack, columnClassName }) {
   const thread = useChatThread(contactId);
-  const [sheetOpen, setSheetOpen] = useState(false);
   const contact = thread.detail?.contact ?? card;
   const sessionStatus =
     thread.detail?.sessions[0]?.status ?? card?.last_session.status;
@@ -22,17 +20,11 @@ function ChatView({ contactId, card, connection, onBack }) {
         thread={thread}
         connection={connection}
         onBack={onBack}
-        onOpenDetail={() => setSheetOpen(true)}
+        className={columnClassName}
       />
-      <aside
-        aria-label="Detail sesi"
-        className="hidden min-w-0 self-start rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card xl:block"
-      >
+      <section aria-label="Detail sesi" className="min-w-0 lg:col-span-2">
         <ContactDetailPanel detail={thread.detail} />
-      </aside>
-      <DetailSheet open={sheetOpen} onClose={() => setSheetOpen(false)}>
-        <ContactDetailPanel detail={thread.detail} />
-      </DetailSheet>
+      </section>
     </>
   );
 }

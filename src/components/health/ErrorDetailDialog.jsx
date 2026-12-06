@@ -2,12 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { fetchErrorDetail, resolveErrorCode } from "../../api/health.js";
 import { useSectionData } from "../../hooks/useSectionData.js";
 import { formatClock, formatDayClock } from "../../lib/formatTime.js";
-import {
-  ERROR_LEVELS,
-  ERROR_SOURCES,
-  ERROR_TITLES,
-} from "../../lib/healthLabels.js";
+import { ERROR_SOURCES, ERROR_TITLES } from "../../lib/healthLabels.js";
 import SectionBody from "../SectionBody.jsx";
+import LevelChip from "./LevelChip.jsx";
 import SkeletonLines from "../SkeletonLines.jsx";
 
 // useSectionData calls fetcher(signal, param); the detail endpoint takes the code first.
@@ -146,7 +143,6 @@ function ErrorDetailDialog({ code, onClose, onResolved }) {
   const unresolved = events.filter(
     (event) => event.resolved_at === null,
   ).length;
-  const level = ERROR_LEVELS[detail.data?.level];
   const sources = [
     ...new Set(
       events.map((event) => ERROR_SOURCES[event.source] ?? event.source),
@@ -164,13 +160,7 @@ function ErrorDetailDialog({ code, onClose, onResolved }) {
       <div className="flex h-full flex-col gap-4 overflow-y-auto p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            {level && (
-              <span
-                className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${level.chipClass}`}
-              >
-                {level.label}
-              </span>
-            )}
+            {detail.data?.level && <LevelChip level={detail.data.level} />}
             <h3
               id="error-detail-title"
               className="mt-2 text-xl font-extrabold text-heading"

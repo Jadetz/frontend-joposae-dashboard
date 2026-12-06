@@ -12,7 +12,7 @@ function PageHeader({ eyebrow, title, note, busy, onReload, aside }) {
           {title}
         </h2>
         <div className="mt-2 flex flex-wrap items-center gap-2.5 text-sm text-muted">
-          {note && <span>{note}</span>}
+          {note && <span className="italic">{note}</span>}
           <button
             type="button"
             onClick={onReload}
