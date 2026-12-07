@@ -6,7 +6,8 @@ import { useLiveSocket } from "../realtime/LiveSocketContext.js";
 // first, older pages on request, new ones from the socket. The caller mounts it with
 // key={contactId}, so switching contacts starts from a clean state.
 //
-// Returns { detail, messages, view, error, hasMoreBefore, loadingOlder, loadOlder, retry }.
+// Returns { detail, messages, view, error, hasMoreBefore, loadingOlder, loadOlder, applyMessage,
+// retry }. applyMessage(message) puts a newer copy of one message on screen (after a delete).
 
 // Keeps one copy per id, oldest first: socket events and catch-up pages can overlap
 const mergeMessages = (list, incoming) => {
@@ -163,6 +164,13 @@ export function useChatThread(contactId) {
     }
   };
 
+  const applyMessage = (message) =>
+    setThread((current) =>
+      current.state === "ready"
+        ? { ...current, messages: mergeMessages(current.messages, [message]) }
+        : current,
+    );
+
   return {
     detail,
     messages: thread.messages ?? [],
@@ -171,6 +179,7 @@ export function useChatThread(contactId) {
     hasMoreBefore: thread.state === "ready" && thread.hasMoreBefore,
     loadingOlder,
     loadOlder,
+    applyMessage,
     retry: () => setAttempt((count) => count + 1),
   };
 }

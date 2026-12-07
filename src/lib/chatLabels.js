@@ -13,6 +13,18 @@ export const MEDIA_NAMES = {
 
 export const UNSUPPORTED = "Jenis pesan tidak didukung";
 
+// File size for a document link: "48 KB", "2,4 MB". null when the size is unknown.
+export const formatBytes = (bytes) => {
+  if (bytes === null || bytes === undefined) {
+    return null;
+  }
+  const megabytes = bytes / (1024 * 1024);
+  if (megabytes < 1) {
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+  return `${megabytes.toFixed(1).replace(".", ",")} MB`;
+};
+
 // Short line under a contact card: the text, or the kind of media with its caption
 export const previewOf = (message) => {
   if (message === null) {
@@ -28,7 +40,8 @@ export const previewOf = (message) => {
   return message.body ? `${name} · ${message.body}` : name;
 };
 
-// The bracketed line a media message shows until task 49 draws the file itself.
+// The bracketed line a media message shows when there is no file to draw (task 49 draws stored
+// files with MediaView).
 // The size limit is a server setting the dashboard does not know, so no MB number is shown.
 export const mediaNote = (message) => {
   const name = MEDIA_NAMES[message.message_type];

@@ -153,6 +153,7 @@ function ChatThread({
                 key={row.key}
                 message={row.message}
                 replyFailed={row.replyFailed}
+                onMessageChange={thread.applyMessage}
               />
             ) : (
               <TimelineLine key={row.key} row={row} />
