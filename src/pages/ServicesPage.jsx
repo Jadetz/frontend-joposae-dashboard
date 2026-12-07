@@ -11,7 +11,7 @@ import SkeletonLines from "../components/SkeletonLines.jsx";
 import ServiceForm from "../components/services/ServiceForm.jsx";
 import ServiceList from "../components/services/ServiceList.jsx";
 import { useSectionData } from "../hooks/useSectionData.js";
-import { PRIMARY_BUTTON_CLASS } from "../lib/formStyles.js";
+import { CHECKBOX_CLASS, PRIMARY_BUTTON_CLASS } from "../lib/formStyles.js";
 import { activeNumbers } from "../lib/menuNumbers.js";
 import { moveAmongVisible } from "../lib/reorder.js";
 import { describeSaveError, isConflict } from "../lib/saveErrors.js";
@@ -106,7 +106,7 @@ function ServicesPage() {
                 type="checkbox"
                 checked={showInactive}
                 onChange={(event) => setShowInactive(event.target.checked)}
-                className="size-4.5 accent-brand-edge"
+                className={CHECKBOX_CLASS}
               />
               Tampilkan yang nonaktif
             </label>

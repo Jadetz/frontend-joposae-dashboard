@@ -1,3 +1,4 @@
+import { CHECKBOX_CLASS } from "../../lib/formStyles.js";
 import Badge from "../Badge.jsx";
 import MoveButtons from "../MoveButtons.jsx";
 
@@ -99,7 +100,7 @@ function ServiceRow({
             checked={service.is_active}
             disabled={saving}
             onChange={() => onToggleActive(service)}
-            className="size-4.5 accent-brand-edge"
+            className={CHECKBOX_CLASS}
           />
           <span className={service.is_active ? "" : "text-muted"}>Aktif</span>
         </label>
