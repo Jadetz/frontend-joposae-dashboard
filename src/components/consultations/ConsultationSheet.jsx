@@ -38,7 +38,7 @@ function ConsultationSheet({ onClose, children }) {
       aria-labelledby="consultation-detail-title"
       onClose={handleClose}
       onClick={handleClick}
-      className="m-0 ms-auto h-dvh max-h-none w-full max-w-lg bg-card p-0 text-body shadow-xl shadow-navy/16 backdrop:bg-navy/45 sm:rounded-l-2xl"
+      className="enter-from-right animate-enter backdrop:animate-fade m-0 ms-auto h-dvh max-h-none w-full max-w-lg bg-card p-0 text-body shadow-xl shadow-navy/16 backdrop:bg-navy/45 sm:rounded-l-2xl"
     >
       <div className="flex h-full flex-col gap-4 overflow-y-auto p-5">
         {children}

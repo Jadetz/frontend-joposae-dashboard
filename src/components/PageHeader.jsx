@@ -2,14 +2,15 @@ import { CalendarIcon, ReloadIcon } from "./icons.jsx";
 import Skeleton from "./Skeleton.jsx";
 
 // "This is the date": a small card with a calendar, what the date means, and the date itself.
-// value is null until the data arrives; the card keeps its place meanwhile.
-function DateCard({ label, value }) {
+// value is null until the data arrives; the card keeps its place meanwhile. isRange: two dates, so
+// the width is fixed and nothing beside the card moves when another period loads.
+function DateCard({ label, value, isRange = false }) {
   return (
     <div className="flex min-h-12 items-center gap-2.5 rounded-xl border border-line-strong bg-white py-1.5 pr-4 pl-2">
       <span className="flex size-8.5 shrink-0 items-center justify-center rounded-lg bg-highlight-to text-highlight-ink">
         <CalendarIcon className="size-5" />
       </span>
-      <div>
+      <div className={isRange ? "min-w-38" : ""}>
         <p className="text-xs leading-4 text-muted">{label}</p>
         {value === null ? (
           <Skeleton className="mt-1 h-3.5 w-28" />
@@ -25,7 +26,7 @@ function DateCard({ label, value }) {
 
 // Top of every signed-in page: a light, large title with one explaining line, and on the right the
 // date card, the page's own controls (aside), and Muat ulang.
-// date: { label, value }, only on pages whose data belongs to a date.
+// date: { label, value, isRange }, only on pages whose data belongs to a date.
 // onReload: left out on Percakapan, which updates itself. While any part of the page is loading
 // the button says "Memuat…", its icon turns, and it is disabled. On phones it is only the icon, in
 // the corner beside the title, so the header stays short.
@@ -49,7 +50,7 @@ function PageHeader({
         {note && <p className="mt-0.5 text-sm text-muted italic">{note}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-2.5 empty:hidden">
-        {date && <DateCard label={date.label} value={date.value} />}
+        {date && <DateCard {...date} />}
         {aside}
         {onReload && (
           <button

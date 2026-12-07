@@ -1,12 +1,9 @@
 import SectionError from "./SectionError.jsx";
 
 // Shows one part of a page in the state useSectionData reports:
-// nothing for the first 300 ms, then the skeleton, then the error card or children(data).
+// the skeleton, then the error card or children(data), which fades in.
 // While a reload runs, the old content stays, dimmed and marked aria-busy.
 function SectionBody({ section, title, skeleton, compact = false, children }) {
-  if (section.view === "waiting") {
-    return null;
-  }
   if (section.view === "skeleton") {
     return (
       <div role="status">
@@ -28,7 +25,7 @@ function SectionBody({ section, title, skeleton, compact = false, children }) {
   return (
     <div
       aria-busy={section.busy}
-      className={`transition-opacity motion-reduce:transition-none ${
+      className={`animate-enter transition-opacity duration-300 ${
         section.dimmed ? "opacity-55" : ""
       }`}
     >

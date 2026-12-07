@@ -202,6 +202,23 @@
   --color-strip-off: #b4412f;
 
   /* ---------- Motion ---------- */
+  /* Content that takes the place of other content (a page, a tab, a list, a panel) fades in instead
+     of jumping in: 320 ms after a pause of 60 ms. Change the pace here, for every page at once. It
+     only plays when the element appears, so it never repeats on a live update, and it can be
+     clicked while it plays. */
+  --animate-enter: enter 320ms cubic-bezier(0.22, 0.61, 0.36, 1) 60ms backwards;
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translate(var(--enter-x, 0), var(--enter-y));
+    }
+  }
+  --animate-fade: fade 240ms ease-out backwards; /* the dark layer behind a dialog */
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
   --animate-live-fade: live-fade 1.8s ease-in-out infinite; /* Live dot without movement */
   @keyframes live-fade {
     0%,
@@ -221,6 +238,15 @@
   --inset-shadow-sunken: inset 0 1px 2px rgb(20 33 61 / 0.06);
   --inset-shadow-track: inset 0 1px 2px rgb(20 33 61 / 0.1);
   --inset-shadow-gloss: inset 0 1px 0 rgb(255 255 255 / 0.4); /* spare: primary button is flat now */
+}
+
+/* A panel at the right edge of the screen comes in from that side. */
+@utility enter-from-right {
+  --enter-x: 32px;
+  --enter-y: 0;
+  @media (prefers-reduced-motion: reduce) {
+    --enter-x: 0;
+  }
 }
 
 /* Gradients have no theme namespace, so they are custom utilities. */
@@ -249,6 +275,29 @@
 }
 
 @layer base {
+  /* Room for the scrollbar is always kept, so opening a detail that makes the page longer does not
+     make it narrower and push tabs to a second row. */
+  html {
+    scrollbar-gutter: stable;
+    --enter-y: 10px;
+  }
+  /* People who switched animations off in their system still get the fade, without the movement */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      --enter-y: 0;
+    }
+  }
+  /* A selected tab, menu item or row changes color gradually */
+  a,
+  button,
+  tr {
+    transition:
+      color 200ms,
+      background-color 200ms,
+      border-color 200ms,
+      box-shadow 200ms,
+      opacity 200ms;
+  }
   body {
     @apply bg-page font-sans text-body;
   }

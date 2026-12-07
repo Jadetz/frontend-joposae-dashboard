@@ -46,12 +46,15 @@ function SummaryPage() {
         title="Ringkasan"
         date={{
           label: "Periode",
+          isRange: true,
           value: periodInfo
             ? formatDateRange(periodInfo.period_start, periodInfo.period_end)
             : null,
         }}
         note={
-          periodInfo && `Data per ${formatClock(periodInfo.generated_at)} WIB`
+          periodInfo
+            ? `Data per ${formatClock(periodInfo.generated_at)} WIB`
+            : "Memuat data…"
         }
         busy={busy}
         onReload={() => setReloadCount((count) => count + 1)}
@@ -64,7 +67,7 @@ function SummaryPage() {
       {bot.view === "ready" && (
         <div
           aria-busy={bot.busy}
-          className={`transition-opacity motion-reduce:transition-none ${bot.dimmed ? "opacity-55" : ""}`}
+          className={`animate-enter transition-opacity duration-300 ${bot.dimmed ? "opacity-55" : ""}`}
         >
           <BotStatusBanner
             bot={bot.data}

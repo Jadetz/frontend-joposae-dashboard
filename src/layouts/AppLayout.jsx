@@ -27,7 +27,9 @@ function AppLayout() {
         <h1 className="sr-only">Dashboard JopoSae</h1>
         {/* A new key on every navigation clear a crash from the previous page */}
         <PageErrorBoundary key={location.key}>
-          <Outlet />
+          <div className="animate-enter">
+            <Outlet />
+          </div>
         </PageErrorBoundary>
       </main>
     </div>

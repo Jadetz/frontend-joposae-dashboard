@@ -271,6 +271,14 @@ function ConsultationDetail({ consultation, onChanged, onConflict, onClose }) {
         <dd className="text-right font-semibold text-heading">
           {formatDayClock(consultation.created_at)}
         </dd>
+        {consultation.asked_again_at && (
+          <>
+            <dt className="text-muted">Menanyakan lagi</dt>
+            <dd className="text-right font-semibold text-warning-ink">
+              {formatDayClock(consultation.asked_again_at)}
+            </dd>
+          </>
+        )}
       </dl>
 
       <div className="border-t border-divider pt-4 text-sm">

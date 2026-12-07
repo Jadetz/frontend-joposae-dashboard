@@ -2,7 +2,10 @@ import { Route, Routes } from "react-router";
 import { useAuth } from "./auth/AuthContext.js";
 import { GuestOnly, RequireAuth, RequireOwner } from "./auth/RouteGuards.jsx";
 import SessionCheckScreen from "./components/SessionCheckScreen.jsx";
-import { useLoadingIndicator } from "./hooks/useLoadingIndicator.js";
+import {
+  ONLY_WHEN_SLOW_MS,
+  useLoadingIndicator,
+} from "./hooks/useLoadingIndicator.js";
 import AppLayout from "./layouts/AppLayout.jsx";
 import AdminsPage from "./pages/AdminsPage.jsx";
 import ChatsPage from "./pages/ChatsPage.jsx";
@@ -18,7 +21,10 @@ import LiveSocketProvider from "./realtime/LiveSocketProvider.jsx";
 
 function App() {
   const { status } = useAuth();
-  const showSessionCheck = useLoadingIndicator(status === "loading");
+  const showSessionCheck = useLoadingIndicator(
+    status === "loading",
+    ONLY_WHEN_SLOW_MS,
+  );
 
   if (showSessionCheck) {
     return <SessionCheckScreen />;

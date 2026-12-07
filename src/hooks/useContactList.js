@@ -30,7 +30,7 @@ export function useContactList({ filter, search }) {
   // A result belongs to the filter or search it was asked for. When those change, the old
   // result is simply not shown, so nothing has to be reset by hand.
   const requestKey = searching ? `search:${search}` : `filter:${filter}`;
-  const [result, setResult] = useState({ key: null });
+  const [result, setResult] = useState({ key: null, counts: null });
   const [attempt, setAttempt] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const countsTick = useLiveRefresh(
@@ -46,18 +46,24 @@ export function useContactList({ filter, search }) {
       : fetchChats({ filter, cursor: null }, controller.signal);
     request
       .then((data) =>
-        setResult({
+        setResult((previous) => ({
           key: requestKey,
           state: "ready",
           contacts: data.contacts,
-          counts: data.counts ?? null,
+          // Search results come without counts; the last ones are still right
+          counts: data.counts ?? previous.counts,
           nextCursor: data.next_cursor ?? null,
           loadedAt: Date.now(),
-        }),
+        })),
       )
       .catch((error) => {
         if (!controller.signal.aborted) {
-          setResult({ key: requestKey, state: "failed", error });
+          setResult((previous) => ({
+            key: requestKey,
+            state: "failed",
+            error,
+            counts: previous.counts,
+          }));
         }
       });
     return () => controller.abort();
@@ -174,7 +180,9 @@ export function useContactList({ filter, search }) {
   return {
     view: current.state,
     contacts: current.contacts ?? [],
-    counts: current.counts ?? null,
+    // From the last answer, whatever tab it was for: the counts cover all tabs, and letting them
+    // disappear during a tab change makes the tabs and the page header jump
+    counts: result.counts,
     hasMore: current.state === "ready" && Boolean(current.nextCursor),
     loadingMore,
     loadMore,

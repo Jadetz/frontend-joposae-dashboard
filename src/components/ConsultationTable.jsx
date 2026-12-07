@@ -44,6 +44,12 @@ function StatusCell({ consultation }) {
     <>
       <ConsultationBadge consultation={consultation} />
       {note && <p className="mt-1 text-xs text-balance text-muted">{note}</p>}
+      {consultation.asked_again_at && (
+        <p className="mt-0.5 text-xs font-semibold text-balance text-warning-ink">
+          Pelanggan menanyakan lagi{" "}
+          {formatDayClock(consultation.asked_again_at)}
+        </p>
+      )}
     </>
   );
 }

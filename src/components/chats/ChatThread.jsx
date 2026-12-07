@@ -121,7 +121,10 @@ function ChatThread({
         onScroll={handleScroll}
         className="flex h-[calc(100dvh-15rem)] min-h-80 flex-col-reverse overflow-y-auto bg-sunken lg:h-auto lg:min-h-0 lg:grow"
       >
-        <div className="flex flex-col gap-2.5 px-4 py-4 sm:px-5">
+        {/* Fades in once, when the chat has loaded; new and older messages do not replay it */}
+        <div
+          className={`flex flex-col gap-2.5 px-4 py-4 sm:px-5 ${view === "ready" ? "animate-enter" : ""}`}
+        >
           {thread.hasMoreBefore && (
             <button
               type="button"
