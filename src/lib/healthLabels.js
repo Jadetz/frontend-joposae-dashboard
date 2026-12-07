@@ -10,6 +10,8 @@ export const ERROR_TITLES = {
   "wa.reconnect_failed": "Bot gagal tersambung lagi",
   "bot.start_failed": "Bot berhenti saat mulai",
   "api.500": "Error tak tertangani di API",
+  "live.listener_down": "Live chat tidak menerima kabar baru",
+  "backup.failed": "Backup database gagal",
   "auth.clock_skew": "Jam server tidak cocok dengan Google",
   "auth.google_unreachable": "Google tidak bisa dihubungi",
   "wa.disconnected": "Koneksi WA putus sebentar",

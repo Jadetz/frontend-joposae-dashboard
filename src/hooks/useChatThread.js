@@ -19,6 +19,23 @@ const mergeMessages = (list, incoming) => {
   return [...byId.values()].sort((a, b) => a.id - b.id);
 };
 
+// After "Hapus file lama" the server sends one event for all files: { cutoff, deleted_at,
+// deleted_by }. Every file stored before the cutoff is gone, the same rule the server deleted by.
+const markCleaned = (message, { cutoff, deleted_at, deleted_by }) =>
+  message.media?.status === "stored" &&
+  new Date(message.created_at) < new Date(cutoff)
+    ? {
+        ...message,
+        media: {
+          ...message.media,
+          status: "deleted",
+          url: null,
+          deleted_at,
+          deleted_by,
+        },
+      }
+    : message;
+
 export function useChatThread(contactId) {
   const { socket, syncTick } = useLiveSocket();
   const [thread, setThread] = useState({ state: "loading" });
@@ -125,6 +142,18 @@ export function useChatThread(contactId) {
           : current,
       );
     }
+    function handleCleaned(cleanup) {
+      setThread((current) =>
+        current.state === "ready"
+          ? {
+              ...current,
+              messages: current.messages.map((message) =>
+                markCleaned(message, cleanup),
+              ),
+            }
+          : current,
+      );
+    }
     function handleConversation({ contact }) {
       if (contact?.contact_id === contactId) {
         setDetailTick((tick) => tick + 1);
@@ -132,10 +161,12 @@ export function useChatThread(contactId) {
     }
     socket.on("message:new", handleNew);
     socket.on("message:update", handleUpdate);
+    socket.on("media:cleaned", handleCleaned);
     socket.on("conversation:update", handleConversation);
     return () => {
       socket.off("message:new", handleNew);
       socket.off("message:update", handleUpdate);
+      socket.off("media:cleaned", handleCleaned);
       socket.off("conversation:update", handleConversation);
     };
   }, [socket, contactId]);
