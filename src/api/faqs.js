@@ -5,6 +5,11 @@ import { apiGet, apiPatch, apiPost, apiPut } from "./client.js";
 // Every FAQ, active and inactive. The stage-1 list had no id, so a row without one is the old server.
 export const fetchFaqs = (signal) => apiGet("/api/faqs", { signal });
 
+// What customers asked and the bot could not answer: [{ text, count, last_asked_at }], most frequent
+// first. period: "7d" or "30d". Argument order of useSectionData.
+export const fetchUnansweredQuestions = (signal, period) =>
+  apiGet(`/api/faqs/unanswered?${new URLSearchParams({ period })}`, { signal });
+
 // data: { service_id, question, answer, is_active }
 export const createFaq = (data) => apiPost("/api/faqs", data);
 

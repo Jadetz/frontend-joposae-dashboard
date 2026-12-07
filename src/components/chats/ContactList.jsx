@@ -33,7 +33,7 @@ function ContactList({
       aria-label="Daftar pelanggan"
       className={`min-w-0 flex-col overflow-hidden rounded-2xl border border-line border-b-line-strong bg-card shadow-card ${className}`}
     >
-      <div className="flex flex-col gap-3 border-b border-divider p-4">
+      <div className="@container flex flex-col gap-3 border-b border-divider p-4">
         <label className="flex flex-col gap-1.5 text-sm font-bold text-secondary">
           Cari pelanggan
           <span className="relative flex">
@@ -65,10 +65,12 @@ function ContactList({
             mencari berdasarkan nomor.
           </p>
         ) : (
+          // Always one row. The column can be as narrow as 17rem, so below 20rem the tabs get smaller
+          // instead of wrapping.
           <div
             role="group"
             aria-label="Saring"
-            className="flex flex-wrap gap-1 rounded-xl bg-track p-1 inset-shadow-track"
+            className="-mx-2 flex gap-0.5 rounded-xl bg-track p-1 inset-shadow-track @xs:mx-0 @xs:gap-1"
           >
             {FILTERS.map((option) => (
               <button
@@ -76,7 +78,7 @@ function ContactList({
                 type="button"
                 aria-pressed={filter === option.value}
                 onClick={() => onFilter(option.value)}
-                className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-navy ${
+                className={`inline-flex min-h-10 flex-auto items-center justify-center gap-1 rounded-lg text-xs font-semibold whitespace-nowrap text-navy @xs:gap-1.5 @xs:px-1 @xs:text-sm ${
                   filter === option.value ? "bg-brand" : ""
                 }`}
               >
@@ -112,7 +114,7 @@ function ContactList({
           </p>
         )}
         {view === "ready" && (
-          <ul className="flex flex-col gap-0.5">
+          <ul className="flex animate-enter flex-col gap-0.5">
             {list.contacts.map((card) => (
               <li key={card.contact_id}>
                 <ContactCard

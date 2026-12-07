@@ -5,10 +5,12 @@ import { useLoadingIndicator } from "./useLoadingIndicator.js";
 //
 // fetcher(signal, param) must be defined outside the component, so it is the same function on
 // every render. param is what the request depends on (the period), or null.
-// Changing param or reloadCount loads again. The old data stays on screen, dimmed, until the
-// new answer arrives (brief, "Muat ulang atau ganti periode").
+// Changing param (a new period) starts over with the skeleton, because the old numbers answer
+// another question. Changing reloadCount keeps the old data on screen, dimmed, until the new
+// answer arrives.
 //
-// view: "waiting" (first load, nothing shown yet), "skeleton", "ready", or "failed".
+// data is null while the skeleton is up, so a title or date outside SectionBody waits along.
+// view: "skeleton", "ready", or "failed".
 export function useSectionData(fetcher, param, reloadCount) {
   const [retryCount, setRetryCount] = useState(0);
   // Every request has a key. The result remembers the key it answers, so "still loading"
@@ -16,6 +18,7 @@ export function useSectionData(fetcher, param, reloadCount) {
   const requestKey = `${param}|${reloadCount}|${retryCount}`;
   const [result, setResult] = useState({
     key: null,
+    param: null,
     data: null,
     error: null,
     loadedAt: null,
@@ -25,40 +28,49 @@ export function useSectionData(fetcher, param, reloadCount) {
     const controller = new AbortController();
     fetcher(controller.signal, param)
       .then((data) =>
-        setResult({ key: requestKey, data, error: null, loadedAt: new Date() }),
+        setResult({
+          key: requestKey,
+          param,
+          data,
+          error: null,
+          loadedAt: new Date(),
+        }),
       )
       .catch((error) => {
         if (controller.signal.aborted) {
           return;
         }
-        setResult({ key: requestKey, data: null, error, loadedAt: new Date() });
+        setResult({
+          key: requestKey,
+          param,
+          data: null,
+          error,
+          loadedAt: new Date(),
+        });
       });
     // A newer request, or leaving the page, cancels this one.
     return () => controller.abort();
   }, [fetcher, param, requestKey]);
 
   const loading = result.key !== requestKey;
-  const firstLoad = loading && result.data === null;
-  const showSkeleton = useLoadingIndicator(firstLoad);
-  const dimmed = useLoadingIndicator(loading && result.data !== null);
+  const hasOldAnswer = result.data !== null && result.param === param;
+  const showSkeleton = useLoadingIndicator(loading && !hasOldAnswer);
+  const dimmed = useLoadingIndicator(loading && hasOldAnswer);
   const retry = useCallback(() => setRetryCount((count) => count + 1), []);
 
   let view = "ready";
   if (showSkeleton) {
-    // Hold the answer back while the skeleton is up, so it does not flash under it.
     view = "skeleton";
-  } else if (firstLoad) {
-    view = "waiting";
   } else if (result.error) {
     view = "failed";
   }
 
   return {
     view,
-    data: result.data,
+    data: showSkeleton ? null : result.data,
     error: result.error,
     loadedAt: result.loadedAt,
-    busy: loading,
+    busy: showSkeleton || dimmed,
     dimmed,
     retry,
   };

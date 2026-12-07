@@ -13,6 +13,7 @@ import FaqForm from "../components/faq/FaqForm.jsx";
 import FaqList from "../components/faq/FaqList.jsx";
 import FaqServiceFilter from "../components/faq/FaqServiceFilter.jsx";
 import RevisionPanel from "../components/faq/RevisionPanel.jsx";
+import UnansweredCard from "../components/faq/UnansweredCard.jsx";
 import { useSectionData } from "../hooks/useSectionData.js";
 import { PRIMARY_BUTTON_CLASS } from "../lib/formStyles.js";
 import { activeNumbers } from "../lib/menuNumbers.js";
@@ -28,7 +29,7 @@ function rowsFor(faqs, filter) {
   return faqs.filter((faq) => faq.service_id === serviceId);
 }
 
-// FAQ (faq-ubah.png, faq-riwayat.png): the change feed on top, then filter, list, and a right
+// FAQ (faq-ubah.png, faq-riwayat.png): the change feed and the unanswered questions on top, then filter, list, and a right
 // panel that is either the add/edit form or one FAQ's history. Like Layanan, every change is
 // one request and the lists load again afterwards.
 function FaqPage() {
@@ -38,7 +39,7 @@ function FaqPage() {
   const changes = useSectionData(fetchContentChanges, "faq", reloadCount);
   // null = the first service (or "all" when there is none); otherwise "all", "general" or an id
   const [chosenFilter, setChosenFilter] = useState(null);
-  // null, { mode: "create" }, { mode: "edit", id }, or { mode: "history", id }
+  // null, { mode: "create", question }, { mode: "edit", id }, or { mode: "history", id }
   const [panel, setPanel] = useState(null);
   const [rowAction, setRowAction] = useState({ state: "idle" });
   const [notice, setNotice] = useState(null);
@@ -123,7 +124,7 @@ function FaqPage() {
         aside={
           <button
             type="button"
-            onClick={() => openPanel({ mode: "create" })}
+            onClick={() => openPanel({ mode: "create", question: "" })}
             className={`${PRIMARY_BUTTON_CLASS} gap-2`}
           >
             <PlusIcon />
@@ -162,6 +163,11 @@ function FaqPage() {
           )}
         </SectionBody>
       </Card>
+
+      <UnansweredCard
+        reloadCount={reloadCount}
+        onMakeFaq={(question) => openPanel({ mode: "create", question })}
+      />
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[220px_minmax(0,1fr)] 2xl:grid-cols-[220px_minmax(0,1fr)_360px]">
         <SectionBody
@@ -202,24 +208,27 @@ function FaqPage() {
             skeleton={<SkeletonLines count={6} lineClassName="h-14" />}
           >
             {() => (
-              <FaqList
-                title={listTitle}
-                rows={rows}
-                numbers={numbers}
-                serviceNames={filter === "all" ? serviceNames : null}
-                newIds={newIds}
-                selectedId={panelFaq?.id ?? null}
-                movable={filter !== "all"}
-                saving={rowAction.state === "saving"}
-                onToggleActive={(faq) =>
-                  runRowAction(
-                    setFaqActive(faq.id, !faq.is_active, faq.updated_at),
-                  )
-                }
-                onMove={handleMove}
-                onEdit={(id) => openPanel({ mode: "edit", id })}
-                onHistory={(id) => openPanel({ mode: "history", id })}
-              />
+              // A new key per service, so another service fades in as a new list
+              <div key={filter} className="animate-enter">
+                <FaqList
+                  title={listTitle}
+                  rows={rows}
+                  numbers={numbers}
+                  serviceNames={filter === "all" ? serviceNames : null}
+                  newIds={newIds}
+                  selectedId={panelFaq?.id ?? null}
+                  movable={filter !== "all"}
+                  saving={rowAction.state === "saving"}
+                  onToggleActive={(faq) =>
+                    runRowAction(
+                      setFaqActive(faq.id, !faq.is_active, faq.updated_at),
+                    )
+                  }
+                  onMove={handleMove}
+                  onEdit={(id) => openPanel({ mode: "edit", id })}
+                  onHistory={(id) => openPanel({ mode: "history", id })}
+                />
+              </div>
             )}
           </SectionBody>
         </div>
@@ -229,10 +238,15 @@ function FaqPage() {
           {(panel?.mode === "create" || panel?.mode === "edit") &&
             (panel.mode === "create" || panelFaq) && (
               <FaqForm
-                key={panelFaq ? `${panelFaq.id}|${panelFaq.updated_at}` : "new"}
+                key={
+                  panelFaq
+                    ? `${panelFaq.id}|${panelFaq.updated_at}`
+                    : `new|${panel.question}`
+                }
                 faq={panelFaq}
                 services={serviceList}
                 defaultServiceId={isServiceFilter ? filter : null}
+                defaultQuestion={panel.question ?? ""}
                 onCancel={() => setPanel(null)}
                 onSaved={() => {
                   setPanel(null);

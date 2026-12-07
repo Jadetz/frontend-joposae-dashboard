@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
-// A quick answer shows no indicator at all; a slow one shows it long enough to read.
-const SHOW_AFTER_MS = 300;
-const MIN_VISIBLE_MS = 500;
+// The pace of every skeleton. The API often answers within 50 ms, and content that is swapped that
+// fast reads as a flicker (Ja, 2026-12-08). So the skeleton comes at once and stays this long.
+const MIN_VISIBLE_MS = 400;
+// For a full-screen indicator, which would itself be the flicker: only when the wait is a real one.
+export const ONLY_WHEN_SLOW_MS = 300;
 
 // Turns "is it loading?" into "should the loading indicator be on screen?".
-export function useLoadingIndicator(loading) {
+export function useLoadingIndicator(loading, showAfterMs = 0) {
   const [visible, setVisible] = useState(false);
   const shownAtRef = useRef(0);
 
@@ -14,7 +16,7 @@ export function useLoadingIndicator(loading) {
       const timer = setTimeout(() => {
         shownAtRef.current = Date.now();
         setVisible(true);
-      }, SHOW_AFTER_MS);
+      }, showAfterMs);
       return () => clearTimeout(timer);
     }
 
@@ -26,7 +28,8 @@ export function useLoadingIndicator(loading) {
       );
       return () => clearTimeout(timer);
     }
-  }, [loading, visible]);
+  }, [loading, visible, showAfterMs]);
 
-  return visible;
+  // Without a delay it counts from the first render, so there is no empty frame before the timer
+  return visible || (loading && showAfterMs === 0);
 }

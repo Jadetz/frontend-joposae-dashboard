@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { useLoadingIndicator } from "../../hooks/useLoadingIndicator.js";
 import { originText, sessionChip } from "../../lib/chatLabels.js";
 import { SECONDARY_BUTTON_CLASS } from "../../lib/formStyles.js";
 import { formatClock, formatDayClock } from "../../lib/formatTime.js";
 import Badge from "../Badge.jsx";
 import Card from "../Card.jsx";
+import SkeletonLines from "../SkeletonLines.jsx";
 import StatusChip from "../StatusChip.jsx";
 import { PlusIcon } from "../icons.jsx";
 import NewConsultationDialog from "./NewConsultationDialog.jsx";
@@ -205,21 +207,36 @@ function ConsultationsCard({ sessions, onCreated }) {
   );
 }
 
+// Same columns and gap as the row above in ChatsPage, so the card edges line up with the contact
+// list and the chat. Below 1024 px everything stacks in reading order.
+const GRID_CLASS =
+  "grid items-start gap-4 lg:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)]";
+
 // detail: GET /api/chats/:contactId, or null while it loads
 // onConsultationCreated(): asks for the detail again, so the new consultation joins the list
 function ContactDetailPanel({ detail, onConsultationCreated }) {
-  if (detail === null) {
+  const showSkeleton = useLoadingIndicator(detail === null);
+  if (showSkeleton) {
     return (
-      <p role="status" className="text-sm text-muted italic">
-        Memuat detail pelanggan…
-      </p>
+      <div role="status" className={GRID_CLASS}>
+        <span className="sr-only">Memuat detail pelanggan…</span>
+        <div className="flex min-w-0 flex-col gap-4">
+          <Card title="Sesi berjalan">
+            <SkeletonLines count={3} />
+          </Card>
+          <Card title="Konsultasi terkait">
+            <SkeletonLines count={2} lineClassName="h-12" />
+          </Card>
+        </div>
+        <Card title="Riwayat sesi">
+          <SkeletonLines count={3} lineClassName="h-12" />
+        </Card>
+      </div>
     );
   }
   const { sessions, active_session: active } = detail;
-  // Same columns and gap as the row above in ChatsPage, so the card edges line up with the
-  // contact list and the chat. Below 1024 px everything stacks in reading order.
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)]">
+    <div className={`animate-enter ${GRID_CLASS}`}>
       <div className="flex min-w-0 flex-col gap-4">
         <ActiveSessionCard
           active={active}

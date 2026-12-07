@@ -49,7 +49,7 @@ function MobileMenu({ open, onClose, badges }) {
       id="mobile-menu"
       aria-label="Menu navigasi"
       onClose={onClose}
-      className="m-0 h-dvh max-h-none w-76 max-w-[80vw] rounded-r-2xl bg-brand-gradient p-0 text-navy shadow-xl shadow-navy/16 transition-transform duration-200 backdrop:bg-navy/45 starting:open:-translate-x-full motion-reduce:transition-none"
+      className="m-0 h-dvh max-h-none w-76 max-w-[80vw] rounded-r-2xl bg-brand-gradient p-0 text-navy shadow-xl shadow-navy/16 transition-transform duration-300 backdrop:animate-fade backdrop:bg-navy/45 starting:open:-translate-x-full motion-reduce:animate-fade motion-reduce:transition-none"
       onClick={handleClick}
     >
       <div className="flex h-full flex-col gap-5 overflow-y-auto px-3 pt-2.5 pb-4.5">

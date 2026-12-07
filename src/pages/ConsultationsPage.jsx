@@ -95,7 +95,8 @@ function ConsultationsPage() {
   }, [reloadCount]);
 
   const showSkeleton = useLoadingIndicator(request.state === "loading");
-  // While the skeleton is still up, hold the result back so it does not flash under it.
+  const busy = useLoadingIndicator(request.answers !== reloadCount);
+  // While the skeleton is still up, hold the result back.
   const view = showSkeleton ? "loading" : request.state;
 
   const consultations =
@@ -145,7 +146,7 @@ function ConsultationsPage() {
       <PageHeader
         title="Konsultasi"
         note="Pelanggan di sini meminta link ke WhatsApp admin. Cek chat-nya di WhatsApp, lalu tandai hasilnya."
-        busy={request.answers !== reloadCount}
+        busy={busy}
         onReload={reload}
       />
       {view === "ready" && (
@@ -230,24 +231,31 @@ function ConsultationsPage() {
             selected ? "xl:grid-cols-[minmax(0,1fr)_360px]" : ""
           }`}
         >
-          {visibleConsultations.length === 0 ? (
-            <p className="rounded-lg bg-sunken p-4 text-sm text-muted inset-shadow-sunken">
-              Belum ada konsultasi di daftar ini.
-            </p>
-          ) : (
-            <ConsultationTable
-              consultations={visibleConsultations}
-              selectedId={selected?.consultation_id ?? null}
-              onSelect={(id) => {
-                setNotice(null);
-                setSelectedId(id);
-              }}
-            />
-          )}
+          {/* A new key per filter, so another tab fades in as a new list */}
+          <div
+            key={`${statusFilter}|${sourceFilter}`}
+            className="min-w-0 animate-enter"
+          >
+            {visibleConsultations.length === 0 ? (
+              <p className="rounded-lg bg-sunken p-4 text-sm text-muted inset-shadow-sunken">
+                Belum ada konsultasi di daftar ini.
+              </p>
+            ) : (
+              <ConsultationTable
+                consultations={visibleConsultations}
+                selectedId={selected?.consultation_id ?? null}
+                onSelect={(id) => {
+                  setNotice(null);
+                  setSelectedId(id);
+                }}
+              />
+            )}
+          </div>
           {selected && isWide && (
             <section
+              key={selected.consultation_id}
               aria-labelledby="consultation-detail-title"
-              className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card"
+              className="animate-enter sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card"
             >
               {detail}
             </section>

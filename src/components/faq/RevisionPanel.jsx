@@ -165,7 +165,7 @@ function RevisionPanel({ faq, number, serviceNames, onClose }) {
     <section
       ref={panelRef}
       aria-labelledby="faq-history-title"
-      className="flex flex-col gap-4 rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card xl:sticky xl:top-6"
+      className="flex animate-enter flex-col gap-4 rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card xl:sticky xl:top-6"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

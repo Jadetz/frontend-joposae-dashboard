@@ -39,10 +39,12 @@ function BotAnswerPreview({ question, answer }) {
 
 // Add or edit one FAQ (faq-ubah.png, right panel). faq: the row being edited, or null to add.
 // defaultServiceId: the service chosen on the left, so a new FAQ lands where the admin is looking.
+// defaultQuestion: a customer's question to start from (Jadikan FAQ), else empty.
 function FaqForm({
   faq,
   services,
   defaultServiceId,
+  defaultQuestion,
   onCancel,
   onSaved,
   onConflict,
@@ -51,7 +53,7 @@ function FaqForm({
   const [serviceValue, setServiceValue] = useState(
     toSelectValue(isNew ? defaultServiceId : faq.service_id),
   );
-  const [question, setQuestion] = useState(faq?.question ?? "");
+  const [question, setQuestion] = useState(faq?.question ?? defaultQuestion);
   const [answer, setAnswer] = useState(faq?.answer ?? "");
   const [isActive, setIsActive] = useState(true);
   const [save, setSave] = useState({ state: "idle" });
@@ -95,7 +97,7 @@ function FaqForm({
     <section
       ref={panelRef}
       aria-labelledby="faq-form-title"
-      className="rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card xl:sticky xl:top-6"
+      className="animate-enter rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card xl:sticky xl:top-6"
     >
       <h3 id="faq-form-title" className="text-lg font-bold text-heading">
         {isNew ? "Tambah FAQ" : "Ubah FAQ"}

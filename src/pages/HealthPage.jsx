@@ -67,7 +67,7 @@ function HealthPage() {
       {bot.view === "ready" && (
         <div
           aria-busy={bot.busy}
-          className={`transition-opacity motion-reduce:transition-none ${bot.dimmed ? "opacity-55" : ""}`}
+          className={`animate-enter transition-opacity duration-300 ${bot.dimmed ? "opacity-55" : ""}`}
         >
           <BotStatusBanner bot={bot.data} now={bot.loadedAt} />
         </div>

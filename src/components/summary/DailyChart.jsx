@@ -357,7 +357,11 @@ function DailyChart({ section }) {
         title="Grafik per hari"
         skeleton={<Skeleton className="h-62 w-full" />}
       >
-        {(data) => <ChartBody days={data.days} view={view} />}
+        {(data) => (
+          <div key={view} className="animate-enter">
+            <ChartBody days={data.days} view={view} />
+          </div>
+        )}
       </SectionBody>
     </Card>
   );

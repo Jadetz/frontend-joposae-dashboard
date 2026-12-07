@@ -215,7 +215,7 @@ function MediaCleanupDialog({ onClose, onDeleted }) {
       aria-labelledby="media-cleanup-title"
       onClose={handleClose}
       onClick={handleClick}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-card p-0 text-body shadow-xl shadow-navy/16 backdrop:bg-navy/45"
+      className="animate-enter backdrop:animate-fade m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-card p-0 text-body shadow-xl shadow-navy/16 backdrop:bg-navy/45"
     >
       <div className="flex flex-col gap-4 p-5">
         <h3 id="media-cleanup-title" className="text-lg font-bold text-heading">

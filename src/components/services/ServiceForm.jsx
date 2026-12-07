@@ -102,7 +102,7 @@ function ServiceForm({ service, number, onCancel, onSaved, onConflict }) {
     <section
       ref={panelRef}
       aria-labelledby="service-form-title"
-      className="rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card xl:sticky xl:top-6"
+      className="animate-enter rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card xl:sticky xl:top-6"
     >
       <h3 id="service-form-title" className="text-lg font-bold text-heading">
         {isNew ? "Tambah layanan" : "Ubah layanan"}

@@ -25,8 +25,10 @@ function MessageBubble({ message, replyFailed, onMessageChange }) {
           inbound ? "items-start" : "items-end"
         }`}
       >
+        {/* wrap-anywhere, not break-words: a wa.me link is one long word, and only this one also lets
+            the bubble itself become narrower than that word */}
         <div
-          className={`rounded-2xl border px-3.5 py-2 text-sm/relaxed break-words whitespace-pre-wrap text-body ${
+          className={`rounded-2xl border px-3.5 py-2 text-sm/relaxed wrap-anywhere whitespace-pre-wrap text-body ${
             inbound
               ? "rounded-tl-sm border-line border-b-line-strong bg-card"
               : "rounded-tr-sm border-warning-line border-b-bubble-bot-edge bg-warning-soft"

@@ -13,7 +13,7 @@ function AttentionBanner({ counts, limits, onShow }) {
   return (
     <section
       aria-label="Konsultasi yang perlu dicek"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-line bg-warning-banner px-4 py-3 text-sm text-warning-body"
+      className="flex animate-enter flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-line bg-warning-banner px-4 py-3 text-sm text-warning-body"
     >
       <div className="flex min-w-0 flex-1 basis-72 items-start gap-3">
         <WarningIcon className="mt-0.5 size-5" />
@@ -31,6 +31,7 @@ function AttentionBanner({ counts, limits, onShow }) {
             Buka chat-nya di WhatsApp, lalu tandai hasilnya. Batasnya{" "}
             {formatDuration(limits.check_after_minutes)} untuk perlu dicek dan{" "}
             {formatDuration(limits.late_after_minutes)} untuk terlambat.
+            Konsultasi yang ditanyakan lagi oleh pelanggan langsung perlu dicek.
           </p>
         </div>
       </div>

@@ -1,17 +1,18 @@
 import { PERIODS } from "../../api/stats.js";
 
 // Hari ini / 7 hari / 30 hari, top right of Ringkasan. Same look as the Konsultasi filter.
+// periods: fewer choices where not all of them make sense (the unanswered questions on FAQ).
 // The choice lives in page state, not the URL: AppLayout remounts the page on every URL change,
 // and a remount would drop the old numbers instead of dimming them.
 // Phones: full width, three equal buttons (ringkasan-hp.png).
-function PeriodPicker({ value, onChange }) {
+function PeriodPicker({ periods = PERIODS, value, onChange }) {
   return (
     <div
       role="group"
       aria-label="Pilih periode"
       className="flex w-full gap-1 rounded-xl bg-track p-1 inset-shadow-track sm:inline-flex sm:w-auto"
     >
-      {PERIODS.map((period) => (
+      {periods.map((period) => (
         <button
           key={period.value}
           type="button"
