@@ -68,6 +68,32 @@ export function WarningIcon({ className }) {
   );
 }
 
+export function CopyIcon({ className }) {
+  return (
+    <Icon className={className}>
+      <path d="M10.5 8.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z" />
+      <path d="M5.5 15.5a1 1 0 0 1-1-1v-8a2 2 0 0 1 2-2h8a1 1 0 0 1 1 1" />
+    </Icon>
+  );
+}
+
+export function PencilIcon({ className }) {
+  return (
+    <Icon className={className}>
+      <path d="M4.5 19.5l1-4L16 5a2.1 2.1 0 0 1 3 3L8.5 18.5l-4 1ZM14 7l3 3" />
+    </Icon>
+  );
+}
+
+export function SearchIcon({ className }) {
+  return (
+    <Icon className={className}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M20 20l-4.4-4.4" />
+    </Icon>
+  );
+}
+
 // ---------- Menu (Ringkasan uses CalendarIcon) ----------
 
 export function ChatIcon({ className }) {

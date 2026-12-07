@@ -10,7 +10,7 @@ function ChatView({ contactId, card, connection, onBack, columnClassName }) {
   const thread = useChatThread(contactId);
   const contact = thread.detail?.contact ?? card;
   const sessionStatus =
-    thread.detail?.sessions[0]?.status ?? card?.last_session.status;
+    thread.detail?.sessions[0]?.status ?? card?.last_session?.status;
 
   return (
     <>
@@ -23,7 +23,10 @@ function ChatView({ contactId, card, connection, onBack, columnClassName }) {
         className={columnClassName}
       />
       <section aria-label="Detail sesi" className="min-w-0 lg:col-span-2">
-        <ContactDetailPanel detail={thread.detail} />
+        <ContactDetailPanel
+          detail={thread.detail}
+          onConsultationCreated={thread.refreshDetail}
+        />
       </section>
     </>
   );

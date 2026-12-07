@@ -1,23 +1,38 @@
-import { CANCEL_REASONS, NEXT_STATUSES } from "../lib/consultationStatus.js";
-import { formatDayClock, formatShortDate } from "../lib/formatTime.js";
-import StatusChip from "./StatusChip.jsx";
+import {
+  CANCEL_REASONS,
+  CONSULTATION_STATUSES,
+  NEXT_STATUSES,
+  sourcePhrase,
+} from "../lib/consultationStatus.js";
+import {
+  formatDayClock,
+  formatShortDate,
+  formatWaiting,
+} from "../lib/formatTime.js";
+import ConsultationBadge from "./consultations/ConsultationBadge.jsx";
 
 const ACTION_BUTTON_CLASS =
   "inline-flex min-h-10 items-center justify-center rounded-xl px-4 text-sm font-semibold whitespace-nowrap text-navy";
 
-// The small line under the badge: why it was cancelled, or who set the status and when.
-// Link terkirim is written by the bot, so it never carries an admin's name.
+// The small line under the badge: how long it has waited, why it was cancelled, or who set the
+// status and when. The badge of a late one no longer says Link terkirim, so the line does.
 const statusNote = (consultation) => {
   if (consultation.cancel_reason) {
     return (
       CANCEL_REASONS[consultation.cancel_reason] ?? consultation.cancel_reason
     );
   }
-  if (
-    consultation.consultation_status === "link_generated" ||
-    !consultation.status_updated_at
-  ) {
-    return null;
+  if (consultation.waiting_minutes !== null) {
+    const waiting = `${formatWaiting(consultation.waiting_minutes)} tanpa kabar`;
+    return consultation.attention === null
+      ? waiting
+      : `${CONSULTATION_STATUSES.link_generated.label} · ${waiting}`;
+  }
+  // An admin's own consultation starts as Sedang ditangani without a status change
+  if (!consultation.status_updated_at) {
+    return consultation.created_by
+      ? `oleh ${consultation.created_by.name} · ${formatShortDate(consultation.created_at)}`
+      : null;
   }
   const name = consultation.status_updated_by?.name ?? "sistem";
   return `oleh ${name} · ${formatShortDate(consultation.status_updated_at)}`;
@@ -27,7 +42,7 @@ function StatusCell({ consultation }) {
   const note = statusNote(consultation);
   return (
     <>
-      <StatusChip status={consultation.consultation_status} />
+      <ConsultationBadge consultation={consultation} />
       {note && <p className="mt-1 text-xs text-balance text-muted">{note}</p>}
     </>
   );
@@ -49,10 +64,22 @@ function ConsultationRow({ consultation, selected, onSelect }) {
         {/* One width for every row: the text starts on one line, and the block stays under its
             centered column name */}
         <div className="mx-auto max-w-64 text-left">
-          <p className="font-semibold text-heading">{name}</p>
+          {/* A WhatsApp name can be one long word; it must not push the button out of the table */}
+          <p className="font-semibold wrap-anywhere text-heading">{name}</p>
           <p className="text-muted">
             #{consultation.consultation_id} ·{" "}
             {consultation.service_name ?? "Umum"}
+            <span className="hidden @4xl:inline">
+              {" "}
+              · {sourcePhrase(consultation.source)}
+            </span>
+          </p>
+          <p className="text-muted @4xl:hidden">
+            Kode{" "}
+            <span className="font-semibold tracking-wider text-heading">
+              {consultation.ref_code}
+            </span>{" "}
+            · {sourcePhrase(consultation.source)}
           </p>
           <div className="mt-2 @2xl:hidden">
             <StatusCell consultation={consultation} />
@@ -61,6 +88,9 @@ function ConsultationRow({ consultation, selected, onSelect }) {
             </p>
           </div>
         </div>
+      </td>
+      <td className="hidden px-5 py-3.5 font-semibold tracking-wider text-heading @4xl:table-cell">
+        {consultation.ref_code}
       </td>
       <td className="hidden px-5 py-3.5 @2xl:table-cell">
         <StatusCell consultation={consultation} />
@@ -89,7 +119,8 @@ function ConsultationRow({ consultation, selected, onSelect }) {
 // selectedId: the row whose detail is open. onSelect(id) opens it.
 // The columns follow the width of the table itself (@container), not of the screen: with the
 // detail panel beside it, a laptop leaves the table as little room as a tablet. Below 42rem the
-// status and date move under the name, so the action button is never scrolled out of view.
+// status and date move under the name, so the action button is never scrolled out of view. The
+// code only gets a column of its own from 56rem.
 function ConsultationTable({ consultations, selectedId, onSelect }) {
   return (
     <div className="@container overflow-hidden rounded-2xl border border-line border-b-line-strong bg-card shadow-card">
@@ -97,6 +128,7 @@ function ConsultationTable({ consultations, selectedId, onSelect }) {
         <thead className="border-b border-divider text-xs font-bold tracking-widest text-muted uppercase">
           <tr>
             <th className="px-4 py-3 @2xl:px-5">Pelanggan</th>
+            <th className="hidden px-5 py-3 @4xl:table-cell">Kode</th>
             <th className="hidden px-5 py-3 @2xl:table-cell">Status</th>
             <th className="hidden px-5 py-3 @2xl:table-cell">Dibuat</th>
             <th className="py-3 pr-4 @2xl:px-5">Aksi</th>

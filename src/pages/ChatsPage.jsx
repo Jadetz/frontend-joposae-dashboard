@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router";
 import ChatView from "../components/chats/ChatView.jsx";
 import ContactList from "../components/chats/ContactList.jsx";
 import LiveIndicator from "../components/chats/LiveIndicator.jsx";
@@ -18,12 +19,15 @@ const COLUMN_HEIGHT = "lg:h-[calc(100dvh-10rem)] lg:min-h-[34rem]";
 // 1024 px two screens: the list, then the chat with a back button and the cards under it.
 // The open contact lives in state, not in the URL: a URL change would remount the page
 // (AppLayout keys the error boundary by location) and throw away the loaded chat.
+// A link from Konsultasi names the contact to open in the history state: the fields the chat header
+// needs, without the last session of a real card.
 function ChatsPage() {
   const connection = useLiveSocket();
   const [filter, setFilter] = useState("all");
   const [typed, setTyped] = useState("");
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState(null);
+  const location = useLocation();
+  const [selected, setSelected] = useState(location.state?.contact ?? null);
   const [today] = useState(() => Date.now());
 
   useEffect(() => {
