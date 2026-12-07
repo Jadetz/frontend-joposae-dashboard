@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "react-router";
 import { fetchConsultations } from "../api/consultations.js";
 import ConsultationTable from "../components/ConsultationTable.jsx";
 import TableSkeleton from "../components/TableSkeleton.jsx";
 import ConsultationDetail from "../components/consultations/ConsultationDetail.jsx";
+import ConsultationSheet from "../components/consultations/ConsultationSheet.jsx";
 import { useLoadingIndicator } from "../hooks/useLoadingIndicator.js";
 import { CONSULTATION_STATUSES } from "../lib/consultationStatus.js";
 
@@ -28,7 +29,19 @@ const countFor = (consultations, filterValue) =>
     : consultations.filter(
         (consultation) => consultation.consultation_status === filterValue,
       ).length;
+
+// Tailwind's xl breakpoint: from here the detail fits beside the table.
+const wideScreen = window.matchMedia("(min-width: 80rem)");
+const subscribeToWideScreen = (onChange) => {
+  wideScreen.addEventListener("change", onChange);
+  return () => wideScreen.removeEventListener("change", onChange);
+};
+
 function ConsultationsPage() {
+  const isWide = useSyncExternalStore(
+    subscribeToWideScreen,
+    () => wideScreen.matches,
+  );
   const [searchParams] = useSearchParams();
   const [statusFilter, setStatusFilter] = useState(() =>
     initialFilter(searchParams.get("status")),
@@ -70,6 +83,32 @@ function ConsultationsPage() {
       (consultation) => consultation.consultation_id === selectedId,
     ) ?? null;
   const reload = () => setReloadCount((count) => count + 1);
+  const closeDetail = () => {
+    setNotice(null);
+    setSelectedId(null);
+  };
+
+  const noticeBox = notice && (
+    <p
+      role="status"
+      className="rounded-xl border border-warning-line bg-warning-banner px-4 py-3 text-sm text-warning-body"
+    >
+      {notice}
+    </p>
+  );
+  const detail = selected && (
+    <ConsultationDetail
+      // A new key when the row changes, so a half-chosen step does not linger
+      key={`${selected.consultation_id}|${selected.consultation_status}`}
+      consultation={selected}
+      onChanged={reload}
+      onConflict={(message) => {
+        setNotice(message);
+        reload();
+      }}
+      onClose={closeDetail}
+    />
+  );
 
   return (
     <section className="space-y-4">
@@ -111,14 +150,7 @@ function ConsultationsPage() {
           <p className="mt-1 text-danger-body">{request.error.message}</p>
         </div>
       )}
-      {notice && (
-        <p
-          role="status"
-          className="rounded-xl border border-warning-line bg-warning-banner px-4 py-3 text-sm text-warning-body"
-        >
-          {notice}
-        </p>
-      )}
+      {(isWide || !selected) && noticeBox}
       {view === "ready" && (
         // The second column exists only while a row is open: with no detail panel the table card
         // and its columns use the full width instead of leaving an empty 360 px strip on the right.
@@ -141,18 +173,20 @@ function ConsultationsPage() {
               }}
             />
           )}
-          {selected && (
-            <ConsultationDetail
-              // A new key when the row changes, so a half-chosen cancel reason does not linger
-              key={`${selected.consultation_id}|${selected.consultation_status}`}
-              consultation={selected}
-              onChanged={reload}
-              onConflict={(message) => {
-                setNotice(message);
-                reload();
-              }}
-              onClose={() => setSelectedId(null)}
-            />
+          {selected && isWide && (
+            <section
+              aria-labelledby="consultation-detail-title"
+              className="sticky top-6 rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card"
+            >
+              {detail}
+            </section>
+          )}
+          {/* The sheet covers the page, so a notice has to show inside it */}
+          {selected && !isWide && (
+            <ConsultationSheet onClose={closeDetail}>
+              {noticeBox}
+              {detail}
+            </ConsultationSheet>
           )}
         </div>
       )}

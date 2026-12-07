@@ -1,4 +1,5 @@
 import { formatDayClock, formatLongDate } from "../../lib/formatTime.js";
+import { CHECKBOX_CLASS } from "../../lib/formStyles.js";
 import MoveButtons from "../MoveButtons.jsx";
 import NewPill from "../NewPill.jsx";
 
@@ -85,7 +86,7 @@ function FaqRow({
             checked={faq.is_active}
             disabled={saving}
             onChange={() => onToggleActive(faq)}
-            className="size-4.5 accent-brand-edge"
+            className={CHECKBOX_CLASS}
           />
           <span className={faq.is_active ? "" : "text-muted"}>Aktif</span>
         </label>

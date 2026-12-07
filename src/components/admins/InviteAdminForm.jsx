@@ -4,6 +4,7 @@ import {
   FIELD_CLASS,
   LABEL_CLASS,
   PRIMARY_BUTTON_CLASS,
+  RADIO_CLASS,
 } from "../../lib/formStyles.js";
 import { describeSaveError } from "../../lib/saveErrors.js";
 
@@ -80,7 +81,7 @@ function InviteAdminForm({ onInvited }) {
               value={option.value}
               checked={role === option.value}
               onChange={() => setRole(option.value)}
-              className="mt-0.5 size-4.5 accent-brand-edge"
+              className={RADIO_CLASS}
             />
             <span>
               <span className="block text-sm font-semibold text-heading">

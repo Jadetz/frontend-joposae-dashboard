@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createService, updateService } from "../../api/services.js";
 import {
+  CHECKBOX_CLASS,
   FIELD_CLASS,
   LABEL_CLASS,
   PRIMARY_BUTTON_CLASS,
@@ -197,7 +198,7 @@ function ServiceForm({ service, number, onCancel, onSaved, onConflict }) {
               type="checkbox"
               checked={isActive}
               onChange={(event) => setIsActive(event.target.checked)}
-              className="size-4.5 accent-brand-edge"
+              className={CHECKBOX_CLASS}
             />
             Aktif di bot
           </label>

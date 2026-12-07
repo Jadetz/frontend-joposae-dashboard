@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFaq, updateFaq } from "../../api/faqs.js";
 import {
+  CHECKBOX_CLASS,
   FIELD_CLASS,
   LABEL_CLASS,
   PRIMARY_BUTTON_CLASS,
@@ -158,7 +159,7 @@ function FaqForm({
               type="checkbox"
               checked={isActive}
               onChange={(event) => setIsActive(event.target.checked)}
-              className="size-4.5 accent-brand-edge"
+              className={CHECKBOX_CLASS}
             />
             Aktif di bot
           </label>

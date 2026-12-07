@@ -7,6 +7,7 @@ import {
 } from "../../lib/consultationStatus.js";
 import {
   PRIMARY_BUTTON_CLASS,
+  RADIO_CLASS,
   SECONDARY_BUTTON_CLASS,
 } from "../../lib/formStyles.js";
 import { formatDayClock } from "../../lib/formatTime.js";
@@ -23,19 +24,41 @@ const ACTION_TEXT = {
     title: "Ketemu dan sudah dibalas",
     hint: "Status jadi Sedang ditangani",
   },
-  closed: { title: "Selesai", hint: "Final, tidak bisa diubah lagi" },
+  closed: {
+    title: "Selesai",
+    hint: "Konsultasi beres. Final, tidak bisa diubah lagi",
+  },
   cancelled: {
     title: "Batalkan",
     hint: "Pilih alasan: tidak ada pesan, pelanggan batal, atau dobel",
   },
 };
 
-// Right panel of the Konsultasi page. The buttons offer only the allowed next statuses;
-// the server checks the transition again and answers 409 when someone else changed it first.
+function ActionButton({ status, disabled, onClick }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="flex flex-col items-start rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-left hover:bg-sunken disabled:cursor-wait disabled:opacity-60"
+    >
+      <span className="text-sm font-semibold text-heading">
+        {ACTION_TEXT[status].title}
+      </span>
+      <span className="text-xs text-muted">{ACTION_TEXT[status].hint}</span>
+    </button>
+  );
+}
+
+// Detail of one consultation. The page puts it in a side panel or in ConsultationSheet.
+// The buttons offer only the allowed next statuses; the server checks the transition again and
+// answers 409 when someone else changed it first. The two final statuses ask for a second step.
 function ConsultationDetail({ consultation, onChanged, onConflict, onClose }) {
-  const [choosingReason, setChoosingReason] = useState(false);
+  // "closed" or "cancelled" while that choice waits for its second step, else null
+  const [openStep, setOpenStep] = useState(null);
   const [reason, setReason] = useState(null);
   const [save, setSave] = useState({ state: "idle" });
+  const saving = save.state === "saving";
   const nextStatuses = NEXT_STATUSES[consultation.consultation_status] ?? [];
 
   function submit(status) {
@@ -58,10 +81,7 @@ function ConsultationDetail({ consultation, onChanged, onConflict, onClose }) {
   const updatedBy = consultation.status_updated_by?.name;
 
   return (
-    <section
-      aria-labelledby="consultation-detail-title"
-      className="flex flex-col gap-4 rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card xl:sticky xl:top-6"
-    >
+    <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3
@@ -98,7 +118,117 @@ function ConsultationDetail({ consultation, onChanged, onConflict, onClose }) {
         </div>
       </div>
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+      {nextStatuses.length > 0 && (
+        <div className="flex flex-col gap-2.5 border-t border-divider pt-4">
+          <p className="text-sm font-semibold text-heading">
+            Setelah dicek di WA, tandai hasilnya
+          </p>
+          {nextStatuses.includes("pending") && (
+            <ActionButton
+              status="pending"
+              disabled={saving}
+              onClick={() => submit("pending")}
+            />
+          )}
+          {nextStatuses.includes("closed") &&
+            (openStep === "closed" ? (
+              <div
+                role="group"
+                aria-label="Konfirmasi selesai"
+                className="flex flex-col gap-3 rounded-xl border border-line-strong p-3.5 text-sm"
+              >
+                <p>
+                  <strong className="text-heading">Tandai selesai?</strong>{" "}
+                  Status ini tidak bisa diubah lagi.
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => submit("closed")}
+                    className={PRIMARY_BUTTON_CLASS}
+                  >
+                    {saving ? "Menyimpan…" : "Ya, selesai"}
+                  </button>
+                  {/* Focus starts on the way back: Selesai is final */}
+                  <button
+                    type="button"
+                    autoFocus
+                    disabled={saving}
+                    onClick={() => setOpenStep(null)}
+                    className={SECONDARY_BUTTON_CLASS}
+                  >
+                    Kembali
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <ActionButton
+                status="closed"
+                disabled={saving}
+                onClick={() => setOpenStep("closed")}
+              />
+            ))}
+          {nextStatuses.includes("cancelled") &&
+            (openStep === "cancelled" ? (
+              <fieldset className="flex flex-col gap-2 rounded-xl border border-line-strong p-3.5">
+                <legend className="px-1 text-sm font-semibold text-heading">
+                  Alasan batal
+                </legend>
+                {Object.entries(CANCEL_REASONS).map(([value, label]) => (
+                  <label
+                    key={value}
+                    className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm"
+                  >
+                    <input
+                      type="radio"
+                      name="cancel-reason"
+                      value={value}
+                      checked={reason === value}
+                      onChange={() => setReason(value)}
+                      className={RADIO_CLASS}
+                    />
+                    {label}
+                  </label>
+                ))}
+                <div className="mt-1 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={reason === null || saving}
+                    onClick={() => submit("cancelled")}
+                    className={PRIMARY_BUTTON_CLASS}
+                  >
+                    {saving ? "Menyimpan…" : "Batalkan"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => {
+                      setOpenStep(null);
+                      setReason(null);
+                    }}
+                    className={SECONDARY_BUTTON_CLASS}
+                  >
+                    Kembali
+                  </button>
+                </div>
+              </fieldset>
+            ) : (
+              <ActionButton
+                status="cancelled"
+                disabled={saving}
+                onClick={() => setOpenStep("cancelled")}
+              />
+            ))}
+          {save.state === "failed" && (
+            <p role="alert" className="text-sm text-danger-body">
+              {save.message}
+            </p>
+          )}
+        </div>
+      )}
+
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-divider pt-4 text-sm">
         <dt className="text-muted">Nomor</dt>
         <dd className="text-right font-semibold text-heading">
           {maskNumber(consultation.whatsapp_number)}
@@ -117,95 +247,6 @@ function ConsultationDetail({ consultation, onChanged, onConflict, onClose }) {
           {formatDayClock(consultation.created_at)}
         </dd>
       </dl>
-
-      {nextStatuses.length > 0 && (
-        <div className="flex flex-col gap-2.5 border-t border-divider pt-4">
-          <p className="text-sm font-semibold text-heading">
-            Setelah dicek di WA, tandai hasilnya
-          </p>
-          {nextStatuses
-            .filter((status) => status !== "cancelled")
-            .map((status) => (
-              <button
-                key={status}
-                type="button"
-                disabled={save.state === "saving"}
-                onClick={() => submit(status)}
-                className="flex flex-col items-start rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-left hover:bg-sunken disabled:cursor-wait disabled:opacity-60"
-              >
-                <span className="text-sm font-semibold text-heading">
-                  {ACTION_TEXT[status].title}
-                </span>
-                <span className="text-xs text-muted">
-                  {ACTION_TEXT[status].hint}
-                </span>
-              </button>
-            ))}
-          {nextStatuses.includes("cancelled") &&
-            (choosingReason ? (
-              <fieldset className="flex flex-col gap-2 rounded-xl border border-line-strong p-3.5">
-                <legend className="px-1 text-sm font-semibold text-heading">
-                  Alasan batal
-                </legend>
-                {Object.entries(CANCEL_REASONS).map(([value, label]) => (
-                  <label
-                    key={value}
-                    className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm"
-                  >
-                    <input
-                      type="radio"
-                      name="cancel-reason"
-                      value={value}
-                      checked={reason === value}
-                      onChange={() => setReason(value)}
-                      className="size-4 accent-brand-edge"
-                    />
-                    {label}
-                  </label>
-                ))}
-                <div className="mt-1 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    disabled={reason === null || save.state === "saving"}
-                    onClick={() => submit("cancelled")}
-                    className={PRIMARY_BUTTON_CLASS}
-                  >
-                    {save.state === "saving" ? "Menyimpan…" : "Batalkan"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setChoosingReason(false);
-                      setReason(null);
-                    }}
-                    className={SECONDARY_BUTTON_CLASS}
-                  >
-                    Kembali
-                  </button>
-                </div>
-              </fieldset>
-            ) : (
-              <button
-                type="button"
-                disabled={save.state === "saving"}
-                onClick={() => setChoosingReason(true)}
-                className="flex flex-col items-start rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-left hover:bg-sunken disabled:cursor-wait disabled:opacity-60"
-              >
-                <span className="text-sm font-semibold text-heading">
-                  {ACTION_TEXT.cancelled.title}
-                </span>
-                <span className="text-xs text-muted">
-                  {ACTION_TEXT.cancelled.hint}
-                </span>
-              </button>
-            ))}
-          {save.state === "failed" && (
-            <p role="alert" className="text-sm text-danger-body">
-              {save.message}
-            </p>
-          )}
-        </div>
-      )}
 
       <div className="flex flex-col gap-1 border-t border-divider pt-4 text-sm">
         <p className="font-semibold text-heading">Status terakhir</p>
@@ -231,7 +272,7 @@ function ConsultationDetail({ consultation, onChanged, onConflict, onClose }) {
           </p>
         )}
       </div>
-    </section>
+    </div>
   );
 }
 
