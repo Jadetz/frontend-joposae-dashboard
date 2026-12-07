@@ -1,14 +1,17 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { originText, sessionChip } from "../../lib/chatLabels.js";
+import { SECONDARY_BUTTON_CLASS } from "../../lib/formStyles.js";
 import { formatClock, formatDayClock } from "../../lib/formatTime.js";
 import Badge from "../Badge.jsx";
 import Card from "../Card.jsx";
 import StatusChip from "../StatusChip.jsx";
+import { PlusIcon } from "../icons.jsx";
+import NewConsultationDialog from "./NewConsultationDialog.jsx";
 
 // The cards under the contact list and the chat (Ja's layout C, 2026-12-06): the running session
 // and the consultations stacked under the contact column, the session history under the chat
-// column. The history cannot be clicked yet (tahap 7) and "Buat konsultasi manual" comes in
-// tahap 8 (brief tahap 5, Ditunda).
+// column. The history cannot be clicked yet (tahap 7).
 
 // Long lists start with this many rows; the rest opens on request
 const PREVIEW_COUNT = 4;
@@ -119,7 +122,10 @@ function HistoryCard({ sessions }) {
   );
 }
 
-function ConsultationsCard({ sessions }) {
+function ConsultationsCard({ sessions, onCreated }) {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  // The consultation just added, for the line that says so
+  const [created, setCreated] = useState(null);
   // Newest first, like the history: sessions come newest first, consultations inside by id
   const consultations = sessions
     .flatMap((session) =>
@@ -162,12 +168,46 @@ function ConsultationsCard({ sessions }) {
           }}
         />
       )}
+      {created && (
+        <p role="status" className="mt-3 text-sm text-success-ink">
+          Konsultasi #{created.consultation_id} dibuat dengan kode{" "}
+          {created.ref_code}.{" "}
+          <Link
+            to="/konsultasi?status=pending"
+            className="font-semibold underline underline-offset-2"
+          >
+            Lihat di Konsultasi
+          </Link>
+        </p>
+      )}
+      {sessions.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setDialogOpen(true)}
+          className={`${SECONDARY_BUTTON_CLASS} mt-3 w-full gap-2`}
+        >
+          <PlusIcon />
+          Buat konsultasi manual
+        </button>
+      )}
+      {dialogOpen && (
+        <NewConsultationDialog
+          sessions={sessions}
+          onClose={() => setDialogOpen(false)}
+          onCreated={(consultation) => {
+            setDialogOpen(false);
+            setCreated(consultation);
+            onCreated();
+          }}
+        />
+      )}
     </Card>
   );
 }
 
 // detail: GET /api/chats/:contactId, or null while it loads
-function ContactDetailPanel({ detail }) {
+// onConsultationCreated(): asks for the detail again, so the new consultation joins the list
+function ContactDetailPanel({ detail, onConsultationCreated }) {
   if (detail === null) {
     return (
       <p role="status" className="text-sm text-muted italic">
@@ -185,7 +225,10 @@ function ContactDetailPanel({ detail }) {
           active={active}
           session={sessions.find((session) => session.id === active?.id)}
         />
-        <ConsultationsCard sessions={sessions} />
+        <ConsultationsCard
+          sessions={sessions}
+          onCreated={onConsultationCreated}
+        />
       </div>
       <HistoryCard sessions={sessions} />
     </div>

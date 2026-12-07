@@ -1,9 +1,14 @@
 import { useState } from "react";
-import { updateConsultationStatus } from "../../api/consultations.js";
+import { Link } from "react-router";
+import {
+  fetchConsultation,
+  updateConsultationStatus,
+} from "../../api/consultations.js";
+import { useSectionData } from "../../hooks/useSectionData.js";
 import {
   CANCEL_REASONS,
-  CONSULTATION_STATUSES,
   NEXT_STATUSES,
+  sourcePhrase,
 } from "../../lib/consultationStatus.js";
 import {
   PRIMARY_BUTTON_CLASS,
@@ -12,11 +17,11 @@ import {
 } from "../../lib/formStyles.js";
 import { formatDayClock } from "../../lib/formatTime.js";
 import { describeSaveError, isConflict } from "../../lib/saveErrors.js";
-import StatusChip from "../StatusChip.jsx";
-
-// PRD: the number on screen stays masked. Only the last 4 digits are shown.
-const maskNumber = (number) =>
-  number ? `•••• ${String(number).slice(-4)}` : "—";
+import SectionBody from "../SectionBody.jsx";
+import SkeletonLines from "../SkeletonLines.jsx";
+import ChatActions from "./ChatActions.jsx";
+import ConsultationBadge from "./ConsultationBadge.jsx";
+import StatusHistory from "./StatusHistory.jsx";
 
 // What each button means after the admin has checked WhatsApp (konsultasi.png, right panel).
 const ACTION_TEXT = {
@@ -51,9 +56,16 @@ function ActionButton({ status, disabled, onClick }) {
 }
 
 // Detail of one consultation. The page puts it in a side panel or in ConsultationSheet.
+// consultation: the row of the list, so the panel fills at once; the history and the wa.me text are
+// asked for here and may arrive, or fail, on their own.
 // The buttons offer only the allowed next statuses; the server checks the transition again and
 // answers 409 when someone else changed it first. The two final statuses ask for a second step.
 function ConsultationDetail({ consultation, onChanged, onConflict, onClose }) {
+  const detail = useSectionData(
+    fetchConsultation,
+    consultation.consultation_id,
+    0,
+  );
   // "closed" or "cancelled" while that choice waits for its second step, else null
   const [openStep, setOpenStep] = useState(null);
   const [reason, setReason] = useState(null);
@@ -78,8 +90,6 @@ function ConsultationDetail({ consultation, onChanged, onConflict, onClose }) {
       });
   }
 
-  const updatedBy = consultation.status_updated_by?.name;
-
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
@@ -92,11 +102,12 @@ function ConsultationDetail({ consultation, onChanged, onConflict, onClose }) {
           </h3>
           <p className="text-sm text-muted">
             #{consultation.consultation_id} ·{" "}
-            {consultation.service_name ?? "Umum"}
+            {consultation.service_name ?? "Umum"} ·{" "}
+            {sourcePhrase(consultation.source)}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <StatusChip status={consultation.consultation_status} />
+          <ConsultationBadge consultation={consultation} />
           <button
             type="button"
             aria-label="Tutup detail"
@@ -117,6 +128,11 @@ function ConsultationDetail({ consultation, onChanged, onConflict, onClose }) {
           </button>
         </div>
       </div>
+
+      <ChatActions
+        consultation={consultation}
+        canGreet={nextStatuses.length > 0}
+      />
 
       {nextStatuses.length > 0 && (
         <div className="flex flex-col gap-2.5 border-t border-divider pt-4">
@@ -231,46 +247,58 @@ function ConsultationDetail({ consultation, onChanged, onConflict, onClose }) {
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-divider pt-4 text-sm">
         <dt className="text-muted">Nomor</dt>
         <dd className="text-right font-semibold text-heading">
-          {maskNumber(consultation.whatsapp_number)}
+          {consultation.masked_number}
         </dd>
-        {consultation.conversation_id && (
-          <>
-            <dt className="text-muted">Percakapan asal</dt>
-            {/* Plain text until live chat exists in stage 5 */}
-            <dd className="text-right font-semibold text-heading">
-              #{consultation.conversation_id}
-            </dd>
-          </>
-        )}
+        <dt className="text-muted">Percakapan asal</dt>
+        <dd className="text-right">
+          {/* The contact travels in the history state, not in the URL (see ChatsPage) */}
+          <Link
+            to="/percakapan"
+            state={{
+              contact: {
+                contact_id: consultation.contact_id,
+                name: consultation.display_name,
+                masked_number: consultation.masked_number,
+                id_kind: consultation.id_kind,
+              },
+            }}
+            className="font-semibold text-link underline underline-offset-2 hover:text-navy"
+          >
+            Buka #{consultation.conversation_id}
+          </Link>
+        </dd>
         <dt className="text-muted">Dibuat</dt>
         <dd className="text-right font-semibold text-heading">
           {formatDayClock(consultation.created_at)}
         </dd>
       </dl>
 
-      <div className="flex flex-col gap-1 border-t border-divider pt-4 text-sm">
-        <p className="font-semibold text-heading">Status terakhir</p>
-        {consultation.status_updated_at ? (
-          <p className="flex flex-wrap justify-between gap-2">
-            <span>
-              {CONSULTATION_STATUSES[consultation.consultation_status]?.label ??
-                consultation.consultation_status}{" "}
-              · {updatedBy ?? "sistem"}
-            </span>
-            <span className="text-muted">
-              {formatDayClock(consultation.status_updated_at)}
-            </span>
-          </p>
-        ) : (
-          <p className="text-muted">Belum pernah diubah admin.</p>
-        )}
-        {consultation.cancel_reason && (
-          <p className="text-muted">
-            Alasan:{" "}
-            {CANCEL_REASONS[consultation.cancel_reason] ??
-              consultation.cancel_reason}
-          </p>
-        )}
+      <div className="border-t border-divider pt-4 text-sm">
+        <SectionBody
+          section={detail}
+          title="Riwayat status"
+          skeleton={<SkeletonLines count={3} />}
+          compact
+        >
+          {(data) => (
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <h4 className="font-semibold text-heading">Riwayat status</h4>
+                <StatusHistory history={data.history} />
+              </div>
+              {data.source === "bot" && (
+                <div className="flex flex-col gap-2">
+                  <h4 className="font-semibold text-heading">
+                    Teks yang terisi di WhatsApp pelanggan
+                  </h4>
+                  <p className="rounded-xl border border-warning-line border-b-bubble-bot-edge bg-warning-soft px-3.5 py-3 wrap-break-word">
+                    {data.wa_text}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </SectionBody>
       </div>
     </div>
   );

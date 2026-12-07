@@ -134,3 +134,9 @@ export const formatDuration = (minutes) => {
   }
   return `${hours} jam ${rest} menit`;
 };
+
+// How long something has waited: "45 menit", "2 jam 20 menit", and whole days from 24 hours on
+export const formatWaiting = (minutes) => {
+  const days = Math.floor(minutes / (24 * 60));
+  return days === 0 ? formatDuration(minutes) : `${days} hari`;
+};

@@ -35,7 +35,7 @@ const cardsSkeleton = (
 // The six number cards of ringkasan.png, from GET /api/stats/summary.
 // Two per row on phones, three on tablets (768 px), six from 1280 px.
 // Rules (brief, "Rumus"): finished = closed + handed_off; "selesai di bot" is closed out of finished.
-// Parts the brief moves to stage 8 ("N terlambat", "sudah dicek") are left out, not dimmed.
+// Dialihkan is split by whether an admin has already dealt with it: checked + waiting = handed_off.
 function CardGrid({ data }) {
   const { conversations, customers } = data;
   const botShare = percent(conversations.closed, conversations.finished);
@@ -64,7 +64,20 @@ function CardGrid({ data }) {
       <NumberCard
         label="Dialihkan ke admin"
         value={conversations.handed_off}
-        detail={`dari ${conversations.finished} sesi selesai`}
+        detail={
+          <span>
+            {conversations.handed_off_checked} sudah dicek ·{" "}
+            <span
+              className={
+                conversations.handed_off_waiting > 0
+                  ? "font-bold text-danger-ink"
+                  : ""
+              }
+            >
+              {conversations.handed_off_waiting} belum ada kabar
+            </span>
+          </span>
+        }
       />
       <NumberCard
         label="Selesai di bot, lanjut ke admin"
@@ -84,7 +97,9 @@ function CardGrid({ data }) {
         </span>
         <span className="flex min-h-8 items-end text-xs font-semibold text-highlight-ink">
           <span>
-            Saat ini
+            {data.consultations_late > 0
+              ? `${data.consultations_late} terlambat`
+              : "Saat ini"}
             <span className="block whitespace-nowrap">Cek konsultasi →</span>
           </span>
         </span>

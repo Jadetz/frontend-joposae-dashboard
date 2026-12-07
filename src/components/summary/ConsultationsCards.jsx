@@ -4,6 +4,7 @@ import { percent } from "../../lib/percent.js";
 import Card from "../Card.jsx";
 import SectionBody from "../SectionBody.jsx";
 import SkeletonLines from "../SkeletonLines.jsx";
+import SourceLabel from "../SourceLabel.jsx";
 import StatusChip from "../StatusChip.jsx";
 import RankedBar from "./RankedBar.jsx";
 
@@ -54,7 +55,7 @@ function PerServiceList({ rows }) {
 }
 
 // "Konsultasi terbaru": the newest of the period, name only (the API sends no phone number).
-// The rows are not clickable until stage 7; the source chip waits for stage 8.
+// The rows are not clickable until stage 7.
 function RecentList({ rows }) {
   if (rows.length === 0) {
     return (
@@ -78,7 +79,10 @@ function RecentList({ rows }) {
               {row.service_name} · {formatDayClock(row.created_at)}
             </p>
           </div>
-          <StatusChip status={row.status} />
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 max-sm:flex-col max-sm:items-end">
+            <SourceLabel source={row.source} />
+            <StatusChip status={row.status} />
+          </div>
         </li>
       ))}
     </ul>

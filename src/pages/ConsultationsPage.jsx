@@ -5,10 +5,14 @@ import ConsultationTable from "../components/ConsultationTable.jsx";
 import CountBadge from "../components/CountBadge.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import TableSkeleton from "../components/TableSkeleton.jsx";
+import AttentionBanner from "../components/consultations/AttentionBanner.jsx";
 import ConsultationDetail from "../components/consultations/ConsultationDetail.jsx";
 import ConsultationSheet from "../components/consultations/ConsultationSheet.jsx";
 import { useLoadingIndicator } from "../hooks/useLoadingIndicator.js";
-import { CONSULTATION_STATUSES } from "../lib/consultationStatus.js";
+import {
+  CONSULTATION_SOURCES,
+  CONSULTATION_STATUSES,
+} from "../lib/consultationStatus.js";
 
 // Filter buttons: "all" first, then every status in workflow order.
 const FILTERS = [
@@ -18,19 +22,36 @@ const FILTERS = [
     label: CONSULTATION_STATUSES[status].tabLabel,
   })),
 ];
+const SOURCE_FILTERS = [
+  { value: "all", label: "Semua sumber" },
+  ...Object.keys(CONSULTATION_SOURCES).map((source) => ({
+    value: source,
+    label: CONSULTATION_SOURCES[source].label,
+  })),
+];
+const FILTER_GROUP_CLASS =
+  "inline-flex flex-wrap gap-1 self-start rounded-xl bg-track p-1 inset-shadow-track";
+const FILTER_BUTTON_CLASS =
+  "inline-flex min-h-9.5 items-center gap-1.5 rounded-lg border border-transparent px-2 text-sm font-semibold whitespace-nowrap text-navy sm:gap-2 sm:px-3.5";
+
 // ?status= opens the page on that tab (the Belum ada kabar card on Ringkasan links here).
 // Only a known status is used; anything else in the URL falls back to "all" and is never shown.
 const initialFilter = (status) =>
   status !== null && Object.hasOwn(CONSULTATION_STATUSES, status)
     ? status
     : "all";
-// How many rows a filter tab would show
-const countFor = (consultations, filterValue) =>
+const filterByStatus = (consultations, filterValue) =>
   filterValue === "all"
-    ? consultations.length
+    ? consultations
     : consultations.filter(
         (consultation) => consultation.consultation_status === filterValue,
-      ).length;
+      );
+// The API sends the newest first. Belum ada kabar is a queue to work through, so there the one
+// that has waited longest comes first.
+const rowsFor = (consultations, filterValue) => {
+  const rows = filterByStatus(consultations, filterValue);
+  return filterValue === "link_generated" ? rows.toReversed() : rows;
+};
 
 // Tailwind's xl breakpoint: from here the detail fits beside the table.
 const wideScreen = window.matchMedia("(min-width: 80rem)");
@@ -48,7 +69,8 @@ function ConsultationsPage() {
   const [statusFilter, setStatusFilter] = useState(() =>
     initialFilter(searchParams.get("status")),
   );
-  // One state for the request: "loading", then "ready" with rows or "failed" with an error.
+  const [sourceFilter, setSourceFilter] = useState("all");
+  // One state for the request: "loading", then "ready" with data or "failed" with an error.
   // answers: the reloadCount this result belongs to, so a newer count means still loading.
   const [request, setRequest] = useState({ state: "loading" });
   // Bumped after a status change; the old rows stay on screen until the new list arrives.
@@ -59,8 +81,8 @@ function ConsultationsPage() {
   useEffect(() => {
     const controller = new AbortController();
     fetchConsultations(controller.signal)
-      .then((consultations) =>
-        setRequest({ state: "ready", consultations, answers: reloadCount }),
+      .then((data) =>
+        setRequest({ state: "ready", data, answers: reloadCount }),
       )
       .catch((error) => {
         if (controller.signal.aborted) {
@@ -76,13 +98,16 @@ function ConsultationsPage() {
   // While the skeleton is still up, hold the result back so it does not flash under it.
   const view = showSkeleton ? "loading" : request.state;
 
-  const consultations = request.state === "ready" ? request.consultations : [];
-  const visibleConsultations =
-    statusFilter === "all"
+  const consultations =
+    request.state === "ready" ? request.data.consultations : [];
+  // The numbers on the status tabs follow the source filter, so each says what its tab would show
+  const fromSource =
+    sourceFilter === "all"
       ? consultations
       : consultations.filter(
-          (consultation) => consultation.consultation_status === statusFilter,
+          (consultation) => consultation.source === sourceFilter,
         );
+  const visibleConsultations = rowsFor(fromSource, statusFilter);
   const selected =
     consultations.find(
       (consultation) => consultation.consultation_id === selectedId,
@@ -123,30 +148,65 @@ function ConsultationsPage() {
         busy={request.answers !== reloadCount}
         onReload={reload}
       />
-      <div
-        role="group"
-        aria-label="Saring status"
-        className="inline-flex flex-wrap gap-1 self-start rounded-xl bg-track p-1 inset-shadow-track"
-      >
-        {FILTERS.map((filter) => (
-          <button
-            key={filter.value}
-            type="button"
-            aria-pressed={statusFilter === filter.value}
-            onClick={() => setStatusFilter(filter.value)}
-            className={`inline-flex min-h-9.5 items-center gap-1.5 rounded-lg border border-transparent px-2 text-sm font-semibold whitespace-nowrap text-navy sm:gap-2 sm:px-3.5 ${
-              statusFilter === filter.value ? "bg-brand" : ""
-            }`}
-          >
-            {filter.label}
-            {view === "ready" && (
-              <CountBadge
-                count={countFor(consultations, filter.value)}
-                label="konsultasi"
-              />
-            )}
-          </button>
-        ))}
+      {view === "ready" && (
+        <AttentionBanner
+          counts={request.data.counts}
+          limits={request.data.limits}
+          onShow={
+            statusFilter === "link_generated" && sourceFilter === "all"
+              ? null
+              : () => {
+                  setStatusFilter("link_generated");
+                  setSourceFilter("all");
+                }
+          }
+        />
+      )}
+      <div className="flex flex-wrap justify-between gap-3">
+        <div
+          role="group"
+          aria-label="Saring status"
+          className={FILTER_GROUP_CLASS}
+        >
+          {FILTERS.map((filter) => (
+            <button
+              key={filter.value}
+              type="button"
+              aria-pressed={statusFilter === filter.value}
+              onClick={() => setStatusFilter(filter.value)}
+              className={`${FILTER_BUTTON_CLASS} ${
+                statusFilter === filter.value ? "bg-brand" : ""
+              }`}
+            >
+              {filter.label}
+              {view === "ready" && (
+                <CountBadge
+                  count={filterByStatus(fromSource, filter.value).length}
+                  label="konsultasi"
+                />
+              )}
+            </button>
+          ))}
+        </div>
+        <div
+          role="group"
+          aria-label="Saring sumber"
+          className={FILTER_GROUP_CLASS}
+        >
+          {SOURCE_FILTERS.map((filter) => (
+            <button
+              key={filter.value}
+              type="button"
+              aria-pressed={sourceFilter === filter.value}
+              onClick={() => setSourceFilter(filter.value)}
+              className={`${FILTER_BUTTON_CLASS} ${
+                sourceFilter === filter.value ? "bg-brand" : ""
+              }`}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
       </div>
       {showSkeleton && <TableSkeleton label="Memuat data konsultasi…" />}
       {view === "failed" && (
@@ -187,7 +247,7 @@ function ConsultationsPage() {
           {selected && isWide && (
             <section
               aria-labelledby="consultation-detail-title"
-              className="sticky top-6 rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card"
+              className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-2xl border border-line border-b-line-strong bg-card p-5 shadow-card"
             >
               {detail}
             </section>

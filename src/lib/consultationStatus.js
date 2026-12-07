@@ -40,3 +40,21 @@ export const CANCEL_REASONS = {
   customer_cancelled: "Pelanggan batal",
   duplicate: "Dobel dengan konsultasi lain",
 };
+
+// How long a Link terkirim has waited for news; the server decides which one applies.
+export const ATTENTION_LEVELS = {
+  check: { label: "Perlu dicek", tone: "warning" },
+  late: { label: "Terlambat", tone: "danger" },
+};
+
+// Who created a consultation. label: filter and chip; phrase: inside a line of text.
+export const CONSULTATION_SOURCES = {
+  bot: { label: "Bot", phrase: "dari bot" },
+  admin: { label: "Admin", phrase: "dicatat admin" },
+};
+
+// "dari bot" or "dicatat admin"; the raw value when the server sends one not known here yet.
+export const sourcePhrase = (source) =>
+  Object.hasOwn(CONSULTATION_SOURCES, source)
+    ? CONSULTATION_SOURCES[source].phrase
+    : source;
