@@ -4,7 +4,7 @@ import SectionBody from "../SectionBody.jsx";
 import SkeletonLines from "../SkeletonLines.jsx";
 
 // One labelled bar; width is this count's share of all closures.
-function ClosureBar({ label, count, total, barClass }) {
+function ClosureBar({ label, count, total }) {
   const width = total === 0 ? 0 : (count / total) * 100;
   return (
     <div className="flex flex-col gap-1.5">
@@ -14,7 +14,7 @@ function ClosureBar({ label, count, total, barClass }) {
       </div>
       <div className="h-2.5 overflow-hidden rounded-full bg-track">
         <div
-          className={`h-full rounded-full ${barClass}`}
+          className="h-full rounded-full bg-chart-resolved"
           style={{ width: `${width}%` }}
         />
       </div>
@@ -41,13 +41,11 @@ function ClosuresBody({ closures }) {
         label="Ditutup penyapu"
         count={closures.by_sweeper}
         total={total}
-        barClass="bg-brand"
       />
       <ClosureBar
         label="Ditutup bot (pelanggan kembali)"
         count={closures.by_bot}
         total={total}
-        barClass="bg-brand-edge"
       />
       <dl className="flex flex-col gap-2 border-t border-divider pt-4 text-sm">
         <div className="flex justify-between gap-3">

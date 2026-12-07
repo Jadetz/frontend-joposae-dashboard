@@ -5,6 +5,7 @@ import { formatClock } from "../../lib/formatTime.js";
 import SectionError from "../SectionError.jsx";
 import SkeletonLines from "../SkeletonLines.jsx";
 import Badge from "../Badge.jsx";
+import { WarningIcon } from "../icons.jsx";
 import ContactAvatar from "./ContactAvatar.jsx";
 import LiveIndicator from "./LiveIndicator.jsx";
 import MessageBubble from "./MessageBubble.jsx";
@@ -94,7 +95,10 @@ function ChatThread({
           </div>
         </div>
         {chip && <Badge tone={chip.tone}>{chip.label}</Badge>}
-        <Badge tone="warning">Hanya pantau</Badge>
+        <Badge tone="warning">
+          <WarningIcon className="size-4 stroke-2" />
+          Hanya pantau
+        </Badge>
       </div>
 
       {connection.status === "reconnecting" && (

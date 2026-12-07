@@ -6,7 +6,7 @@
 // dashboard does not know (a newer API value) falls back to the soft neutral look, same shape.
 
 const BASE =
-  "inline-flex h-6.5 w-fit shrink-0 items-center rounded-lg px-2.5 text-[12.5px] leading-none font-bold whitespace-nowrap";
+  "inline-flex h-6.5 w-fit shrink-0 items-center gap-1 rounded-lg px-2.5 text-[12.5px] leading-none font-bold whitespace-nowrap";
 
 const TONES = {
   success: "bg-badge-success text-white",

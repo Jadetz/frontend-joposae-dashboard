@@ -54,7 +54,7 @@ function CardGrid({ data }) {
       <NumberCard
         label="Selesai di bot"
         value={botShare === null ? "—" : `${botShare}%`}
-        valueClass="text-brand-ink"
+        valueClass="text-chart-resolved-ink"
         detail={
           botShare === null
             ? "Belum ada sesi selesai"
@@ -69,21 +69,24 @@ function CardGrid({ data }) {
       <NumberCard
         label="Selesai di bot, lanjut ke admin"
         value={conversations.handed_off_after_bot}
-        detail="Konsultasi manual setelah sesi closed"
+        detail="Dicatat admin setelah sesi ditutup"
       />
       {/* Open queue right now, so it ignores the period (brief, celah 9). Clickable in stage 3 (celah 2). */}
       <Link
         to="/konsultasi?status=link_generated"
-        className="flex min-h-36 flex-col items-center justify-between gap-3 rounded-2xl border border-highlight-line border-b-highlight-line-bottom bg-highlight-gradient px-4 py-4 text-center shadow-highlight hover:border-brand-edge sm:min-h-44"
+        className="flex min-h-36 flex-col items-center justify-between gap-3 rounded-2xl border border-highlight-line border-b-highlight-line-bottom bg-highlight-gradient px-4 py-4 text-center shadow-highlight hover:border-chart-handed-off sm:min-h-44"
       >
-        <span className="min-h-10 text-sm font-bold text-warning-title">
+        <span className="min-h-10 text-sm font-bold text-heading">
           Belum ada kabar
         </span>
-        <span className="text-4xl leading-none font-extrabold tracking-tight text-warning-ink sm:text-[2.75rem]">
+        <span className="text-4xl leading-none font-extrabold tracking-tight text-highlight-ink sm:text-[2.75rem]">
           {data.consultations_waiting}
         </span>
-        <span className="flex min-h-8 items-end text-xs font-semibold text-warning-title">
-          saat ini · Cek konsultasi →
+        <span className="flex min-h-8 items-end text-xs font-semibold text-highlight-ink">
+          <span>
+            Saat ini
+            <span className="block whitespace-nowrap">Cek konsultasi →</span>
+          </span>
         </span>
       </Link>
     </div>

@@ -4,6 +4,7 @@ import { DANGER_BUTTON_CLASS } from "../../lib/formStyles.js";
 import { formatDayClock } from "../../lib/formatTime.js";
 import Badge from "../Badge.jsx";
 import Card from "../Card.jsx";
+import { TrashIcon } from "../icons.jsx";
 import SectionBody from "../SectionBody.jsx";
 import SkeletonLines from "../SkeletonLines.jsx";
 import MediaCleanupDialog from "./MediaCleanupDialog.jsx";
@@ -45,19 +46,19 @@ function DiskBar({ media }) {
       >
         {/* A few MB on a big disk is less than a pixel; min-w-1 keeps it visible */}
         <div
-          className={`bg-brand ${media.stored_bytes > 0 ? "min-w-1" : ""}`}
+          className={`bg-chart-resolved ${media.stored_bytes > 0 ? "min-w-1" : ""}`}
           style={share(media.stored_bytes)}
         />
-        <div className="bg-chart-active" style={share(other)} />
+        <div className="bg-line-stronger" style={share(other)} />
       </div>
       <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
         <LegendItem
-          colorClass="bg-brand"
+          colorClass="bg-chart-resolved"
           label="Media"
           bytes={media.stored_bytes}
         />
         <LegendItem
-          colorClass="bg-chart-active"
+          colorClass="bg-line-stronger"
           label="Lainnya"
           bytes={other}
         />
@@ -115,8 +116,9 @@ function StorageBody({ media, onCleanup }) {
         type="button"
         onClick={onCleanup}
         disabled={media.stored_count === 0}
-        className={`${DANGER_BUTTON_CLASS} sm:self-start`}
+        className={`${DANGER_BUTTON_CLASS} gap-2 sm:self-start`}
       >
+        <TrashIcon />
         Hapus file lama
       </button>
     </div>

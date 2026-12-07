@@ -14,9 +14,11 @@ const VALUE_TONES = {
   neutral: { text: "text-heading", dot: null },
 };
 
-function StatusCard({ label, children }) {
+function StatusCard({ label, className = "", children }) {
   return (
-    <section className="flex min-h-30 flex-col gap-2 rounded-2xl border border-line border-b-line-strong bg-card p-4 shadow-card">
+    <section
+      className={`flex min-h-30 flex-col gap-2 rounded-2xl border border-line border-b-line-strong bg-card p-4 shadow-card ${className}`}
+    >
       <h3 className="text-sm font-medium text-secondary">{label}</h3>
       {children}
     </section>
@@ -113,7 +115,7 @@ function FrozenValue({ frozen }) {
     <StatusValue
       tone={frozen.count > 0 ? "warning" : "neutral"}
       value={`${frozen.count} sesi`}
-      detail={`Masih active, sudah lewat ${frozen.limit_minutes} menit`}
+      detail={`Masih aktif, sudah lewat ${frozen.limit_minutes} menit`}
     />
   );
 }
@@ -130,7 +132,8 @@ function DiskValue({ media }) {
 }
 
 // The row of five small cards under the banner. bot, overview and media are useSectionData results.
-// Two per row on phones, three on tablets (768 px), five from 1280 px.
+// Two per row on phones, three on tablets (768 px), five from 1280 px. The fifth card is two
+// columns wide until then, so the last row has no hole.
 function HealthStatusCards({ bot, overview, media }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
@@ -180,7 +183,7 @@ function HealthStatusCards({ bot, overview, media }) {
           {(data) => <FrozenValue frozen={data.frozen_sessions} />}
         </SectionBody>
       </StatusCard>
-      <StatusCard label="Ruang disk">
+      <StatusCard label="Ruang disk" className="col-span-2 xl:col-span-1">
         <SectionBody
           section={media}
           title="Ruang disk"

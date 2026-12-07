@@ -13,6 +13,7 @@ import LevelChip from "./LevelChip.jsx";
 
 // The list per code and source from GET /api/health/errors?hours=24.
 // A row opens the detail panel; "Tandai sudah dicek" there works per code (brief, celah 7).
+// Below 768 px the level, count and time move into the first column, so nothing is cut off.
 function ErrorList({ errors, onOpen }) {
   const [filterIndex, setFilterIndex] = useState(0);
   const filter = ERROR_FILTERS[filterIndex];
@@ -60,24 +61,29 @@ function ErrorList({ errors, onOpen }) {
             : "Tidak ada error di saringan ini."}
         </p>
       ) : (
-        <div className="-mx-5 overflow-x-auto">
-          <table className="w-full min-w-160 text-left text-sm">
+        <div className="-mx-5">
+          <table className="w-full text-left text-sm">
             <thead className="text-xs font-bold tracking-widest text-muted uppercase">
               <tr>
-                <th className="px-5 py-2">Tingkat</th>
+                <th className="hidden px-5 py-2 md:table-cell">Tingkat</th>
                 <th className="px-5 py-2">Kejadian</th>
-                <th className="px-5 py-2 text-right">Jumlah</th>
-                <th className="px-5 py-2">Terakhir</th>
+                <th className="hidden px-5 py-2 text-right md:table-cell">
+                  Jumlah
+                </th>
+                <th className="hidden px-5 py-2 md:table-cell">Terakhir</th>
                 <th className="px-5 py-2">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-divider-soft">
               {visible.map((error) => (
                 <tr key={`${error.code}|${error.source}|${error.level}`}>
-                  <td className="px-5 py-3">
+                  <td className="hidden px-5 py-3 md:table-cell">
                     <LevelChip level={error.level} />
                   </td>
                   <td className="px-5 py-3">
+                    <div className="mb-1.5 md:hidden">
+                      <LevelChip level={error.level} />
+                    </div>
                     <button
                       type="button"
                       onClick={() => onOpen(error.code)}
@@ -87,13 +93,17 @@ function ErrorList({ errors, onOpen }) {
                     </button>
                     <span className="block text-xs text-muted">
                       {ERROR_SOURCES[error.source] ?? error.source} ·{" "}
-                      <code className="font-mono">{error.code}</code>
+                      <code className="font-mono break-all">{error.code}</code>
+                    </span>
+                    <span className="block text-xs text-muted md:hidden">
+                      {error.count}× · terakhir{" "}
+                      {formatDayClock(error.last_seen_at)}
                     </span>
                   </td>
-                  <td className="px-5 py-3 text-right font-bold whitespace-nowrap text-heading">
+                  <td className="hidden px-5 py-3 text-right font-bold whitespace-nowrap text-heading md:table-cell">
                     {error.count}×
                   </td>
-                  <td className="px-5 py-3 whitespace-nowrap text-secondary">
+                  <td className="hidden px-5 py-3 whitespace-nowrap text-secondary md:table-cell">
                     {formatDayClock(error.last_seen_at)}
                   </td>
                   <td className="px-5 py-3 text-xs whitespace-nowrap">

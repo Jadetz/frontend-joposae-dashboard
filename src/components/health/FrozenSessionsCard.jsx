@@ -10,6 +10,7 @@ const VISIBLE_ROWS = 5;
 // Sessions still active past the frozen limit, from GET /api/health/frozen-sessions.
 // The ID stays plain text until live chat exists in stage 5 (brief, "Klik angka ke sesi").
 // No phone number: the endpoint does not send one.
+// Below 640 px the ID and the last message time move under the name, so Diam stays in view.
 function FrozenTable({ data }) {
   if (data.limit_minutes === null) {
     return (
@@ -30,13 +31,15 @@ function FrozenTable({ data }) {
   const hidden = data.sessions.length - visible.length;
   return (
     <>
-      <div className="-mx-5 overflow-x-auto border-y border-line">
-        <table className="w-full min-w-120 text-left text-sm">
+      <div className="-mx-5 border-y border-line">
+        <table className="w-full text-left text-sm">
           <thead className="bg-sunken text-muted">
             <tr>
-              <th className="px-5 py-2.5 font-medium">ID</th>
+              <th className="hidden px-5 py-2.5 font-medium sm:table-cell">
+                ID
+              </th>
               <th className="px-5 py-2.5 font-medium">Pelanggan</th>
-              <th className="px-5 py-2.5 font-medium whitespace-nowrap">
+              <th className="hidden px-5 py-2.5 font-medium whitespace-nowrap sm:table-cell">
                 Pesan terakhir
               </th>
               <th className="px-5 py-2.5 font-medium">Diam</th>
@@ -45,7 +48,7 @@ function FrozenTable({ data }) {
           <tbody className="divide-y divide-divider-soft">
             {visible.map((session) => (
               <tr key={session.conversation_id}>
-                <td className="px-5 py-3 text-muted">
+                <td className="hidden px-5 py-3 text-muted sm:table-cell">
                   #{session.conversation_id}
                 </td>
                 <td className="px-5 py-3">
@@ -53,10 +56,16 @@ function FrozenTable({ data }) {
                     {session.display_name ?? "Tanpa nama"}
                   </span>
                   <span className="text-xs text-muted">
+                    <span className="sm:hidden">
+                      #{session.conversation_id} ·{" "}
+                    </span>
                     {screenName(session.current_state)}
                   </span>
+                  <span className="block text-xs text-muted sm:hidden">
+                    Pesan terakhir {formatClock(session.last_activity_at)} WIB
+                  </span>
                 </td>
-                <td className="px-5 py-3 whitespace-nowrap">
+                <td className="hidden px-5 py-3 whitespace-nowrap sm:table-cell">
                   {formatClock(session.last_activity_at)} WIB
                 </td>
                 <td className="px-5 py-3 font-semibold whitespace-nowrap text-warning-ink">
@@ -68,8 +77,8 @@ function FrozenTable({ data }) {
         </table>
       </div>
       <p className="pt-3 text-sm text-muted">
-        {hidden > 0 && `dan ${hidden} sesi lainnya · `}otomatis ditutup penyapu
-        begitu bot nyala lagi
+        {hidden > 0 && `Masih ada ${hidden} sesi lainnya. `}
+        Penyapu menutupnya otomatis selama bot menyala.
       </p>
     </>
   );
@@ -82,8 +91,8 @@ function FrozenSessionsCard({ section }) {
       title="Sesi beku"
       subtitle={
         limit
-          ? `Status active, pesan terakhir lebih dari ${limit} menit lalu`
-          : "Status active, sudah lewat batas timeout"
+          ? `Sesi yang masih aktif, padahal pesan terakhirnya lebih dari ${limit} menit lalu`
+          : "Sesi yang masih aktif, padahal sudah lewat batas waktunya"
       }
     >
       <SectionBody

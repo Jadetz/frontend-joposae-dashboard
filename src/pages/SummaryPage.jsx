@@ -43,12 +43,13 @@ function SummaryPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        eyebrow={
-          periodInfo
-            ? `${formatDateRange(periodInfo.period_start, periodInfo.period_end)} · WIB`
-            : ""
-        }
         title="Ringkasan"
+        date={{
+          label: "Periode",
+          value: periodInfo
+            ? formatDateRange(periodInfo.period_start, periodInfo.period_end)
+            : null,
+        }}
         note={
           periodInfo && `Data per ${formatClock(periodInfo.generated_at)} WIB`
         }

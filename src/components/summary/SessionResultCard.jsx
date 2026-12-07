@@ -3,7 +3,7 @@ import SectionBody from "../SectionBody.jsx";
 import Skeleton from "../Skeleton.jsx";
 import SkeletonLines from "../SkeletonLines.jsx";
 import LastScreensList from "./LastScreensList.jsx";
-import SessionOutcomeBar from "./SessionOutcomeBar.jsx";
+import SessionOutcomeDonut from "./SessionOutcomeDonut.jsx";
 
 const titleFor = (summaryData) =>
   summaryData
@@ -26,7 +26,7 @@ const screensSubtitle = (screensData) => {
   return `Dari ${total} sesi yang selesai di bot, diurutkan dari yang terbanyak`;
 };
 
-// Top right card of ringkasan.png: the 100% bar from /summary, then "Layar terakhir sebelum pergi"
+// Top right card of Ringkasan: the donut from /summary (a bar in ringkasan.png), then "Layar terakhir sebelum pergi"
 // from /last-screens. Two requests, so each half fails and reloads on its own.
 function SessionResultCard({ summary, screens }) {
   return (
@@ -34,16 +34,16 @@ function SessionResultCard({ summary, screens }) {
       <SectionBody
         section={summary}
         title="Hasil sesi"
-        skeleton={<Skeleton className="h-8 w-full" />}
+        skeleton={<Skeleton className="h-40 w-full" />}
       >
-        {(data) => <SessionOutcomeBar conversations={data.conversations} />}
+        {(data) => <SessionOutcomeDonut conversations={data.conversations} />}
       </SectionBody>
 
       <div className="mt-5 border-t border-divider pt-5">
         <h4 className="text-base font-bold text-heading">
           Layar terakhir sebelum pergi
         </h4>
-        <p className="mt-0.5 mb-4 text-sm text-muted">
+        <p className="mt-0.5 mb-4 text-sm text-muted italic">
           {screensSubtitle(screens.data)}
         </p>
         <SectionBody
