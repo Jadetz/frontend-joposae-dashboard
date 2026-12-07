@@ -1,5 +1,6 @@
 import { useLoadingIndicator } from "../../hooks/useLoadingIndicator.js";
 import { SEARCH_MIN_LENGTH } from "../../hooks/useContactList.js";
+import CountBadge from "../CountBadge.jsx";
 import SectionError from "../SectionError.jsx";
 import SkeletonLines from "../SkeletonLines.jsx";
 import ContactCard from "./ContactCard.jsx";
@@ -67,7 +68,7 @@ function ContactList({
           <div
             role="group"
             aria-label="Saring"
-            className="flex gap-1 rounded-xl bg-track p-1 inset-shadow-track"
+            className="flex flex-wrap gap-1 rounded-xl bg-track p-1 inset-shadow-track"
           >
             {FILTERS.map((option) => (
               <button
@@ -75,16 +76,15 @@ function ContactList({
                 type="button"
                 aria-pressed={filter === option.value}
                 onClick={() => onFilter(option.value)}
-                className={`min-h-10 flex-1 rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-navy ${
+                className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-navy ${
                   filter === option.value ? "bg-brand" : ""
                 }`}
               >
                 {option.label}
-                {/* A real space, so a screen reader says "Semua 6", not "Semua6" */}
-                {list.counts && " "}
-                {list.counts && (
-                  <span className="text-xs">{list.counts[option.value]}</span>
-                )}
+                <CountBadge
+                  count={list.counts?.[option.value]}
+                  label="pelanggan"
+                />
               </button>
             ))}
           </div>

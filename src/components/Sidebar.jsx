@@ -2,6 +2,8 @@ import { NavLink } from "react-router";
 import { useAuth } from "../auth/AuthContext.js";
 import { NAV_GROUPS } from "../lib/navigation.js";
 import BrandMark from "./BrandMark.jsx";
+import CountBadge from "./CountBadge.jsx";
+import { LogoutIcon } from "./icons.jsx";
 
 // Label under the admin's name on the user card.
 const ROLE_LABELS = {
@@ -10,8 +12,7 @@ const ROLE_LABELS = {
 };
 
 // The number on a menu row. Hidden at 0, and while the numbers are unknown (badges is null).
-// The digits are hidden from screen readers; the sr-only text says the number with its meaning.
-function NavBadge({ badge, count, isActive }) {
+function NavBadge({ badge, count }) {
   if (!count) {
     return null;
   }
@@ -30,18 +31,9 @@ function NavBadge({ badge, count, isActive }) {
       </span>
     );
   }
-  let tone = isActive ? "bg-navy/10 text-navy" : "bg-white text-navy";
-  if (badge.alert) {
-    tone = "bg-dot-problem text-white";
-  }
   return (
-    <span
-      className={`ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold ${tone}`}
-    >
-      <span aria-hidden="true">{count}</span>
-      <span className="sr-only">
-        {count} {badge.label}
-      </span>
+    <span className="ml-auto flex">
+      <CountBadge count={count} label={badge.label} />
     </span>
   );
 }
@@ -63,29 +55,23 @@ function NavItem({ item, touch, onNavigate, badges }) {
       </span>
     );
   }
+  const ItemIcon = item.icon;
   return (
     <NavLink
       to={item.to}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `flex items-center gap-2 rounded-xl ${size} ${
+        `flex items-center gap-2.5 rounded-xl ${size} ${
           isActive
             ? "bg-white font-bold text-navy"
             : `font-medium text-on-brand ${hover}`
         }`
       }
     >
-      {({ isActive }) => (
-        <>
-          {item.label}
-          {item.badge && (
-            <NavBadge
-              badge={item.badge}
-              count={badges?.[item.badge.key]}
-              isActive={isActive}
-            />
-          )}
-        </>
+      <ItemIcon className="size-5" />
+      {item.label}
+      {item.badge && (
+        <NavBadge badge={item.badge} count={badges?.[item.badge.key]} />
       )}
     </NavLink>
   );
@@ -121,32 +107,33 @@ export function SidebarMenu({ touch, onNavigate, badges }) {
   );
 }
 
-// The signed-in admin and logout, shared by the desktop sidebar and the phone menu.
+// The signed-in admin and logout in one white card, shared by the desktop sidebar and the phone menu.
 export function UserCard() {
   const { admin, logout } = useAuth();
   // Google does not always send a name, so the email is the fallback.
   const displayName = admin.name ?? admin.email;
   return (
-    <div className="mt-auto flex flex-col gap-2.5">
-      <div className="flex items-center gap-2.5 rounded-xl border border-navy/14 bg-navy/8 p-3">
+    <div className="mt-auto flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-card">
+      <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-sm font-extrabold ring-1 ring-navy/12 ring-inset"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-base font-extrabold text-navy"
         >
           {displayName.charAt(0).toUpperCase()}
         </span>
         <div className="flex min-w-0 flex-col gap-px">
-          <span className="truncate text-sm font-bold">{displayName}</span>
-          <span className="text-xs text-on-brand-muted">
-            {ROLE_LABELS[admin.role]}
+          <span className="truncate text-sm font-bold text-heading">
+            {displayName}
           </span>
+          <span className="text-xs text-muted">{ROLE_LABELS[admin.role]}</span>
         </div>
       </div>
       <button
         type="button"
         onClick={logout}
-        className="inline-flex min-h-10 items-center justify-center rounded-xl bg-logout px-4 text-sm font-semibold text-white hover:bg-logout-hover"
+        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-logout px-4 text-sm font-semibold text-white hover:bg-logout-hover"
       >
+        <LogoutIcon />
         Keluar
       </button>
     </div>

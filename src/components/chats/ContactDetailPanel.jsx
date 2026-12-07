@@ -92,10 +92,7 @@ function ActiveSessionCard({ active, session }) {
 
 function HistoryCard({ sessions }) {
   return (
-    <Card
-      title="Riwayat sesi"
-      subtitle="Sesi terbaru ada di paling atas. Membuka satu sesi dengan sekali klik menyusul di tahap 7."
-    >
+    <Card title="Riwayat sesi" subtitle="Sesi terbaru ada di paling atas.">
       <FoldedList
         items={sessions}
         unit="sesi"

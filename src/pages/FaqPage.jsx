@@ -5,6 +5,7 @@ import { fetchServices } from "../api/services.js";
 import Card from "../components/Card.jsx";
 import NewPill from "../components/NewPill.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import { PlusIcon } from "../components/icons.jsx";
 import SectionBody from "../components/SectionBody.jsx";
 import SkeletonLines from "../components/SkeletonLines.jsx";
 import ChangesFeed from "../components/faq/ChangesFeed.jsx";
@@ -115,7 +116,6 @@ function FaqPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        eyebrow="Isi menu bot"
         title="FAQ"
         note="Pertanyaan yang dijawab bot, lengkap dengan riwayat siapa mengubah apa"
         busy={faqs.busy || services.busy || changes.busy}
@@ -124,8 +124,9 @@ function FaqPage() {
           <button
             type="button"
             onClick={() => openPanel({ mode: "create" })}
-            className={PRIMARY_BUTTON_CLASS}
+            className={`${PRIMARY_BUTTON_CLASS} gap-2`}
           >
+            <PlusIcon />
             Tambah FAQ
           </button>
         }

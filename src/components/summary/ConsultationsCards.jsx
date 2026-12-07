@@ -9,6 +9,8 @@ import RankedBar from "./RankedBar.jsx";
 
 // A request without a service is grouped as "Umum" by the API.
 const GENERAL_SERVICE = "Umum";
+// The API sends the 8 newest. Five keep this card about as tall as the one beside it.
+const RECENT_ROWS = 5;
 
 // "Konsultasi per layanan", from per_service of GET /api/stats/consultations.
 // people is counted per service by the API, so the people of two services are not added up here:
@@ -43,15 +45,15 @@ function PerServiceList({ rows }) {
         ))}
       </ul>
       {rows.some((row) => row.service_name === GENERAL_SERVICE) && (
-        <p className="pt-4 text-xs text-muted">
-          Umum = pertanyaan yang tidak terikat satu layanan
+        <p className="pt-4 text-xs text-muted italic">
+          Umum berisi pertanyaan yang tidak terikat satu layanan.
         </p>
       )}
     </>
   );
 }
 
-// "Konsultasi terbaru": the 8 newest of the period, name only (the API sends no phone number).
+// "Konsultasi terbaru": the newest of the period, name only (the API sends no phone number).
 // The rows are not clickable until stage 7; the source chip waits for stage 8.
 function RecentList({ rows }) {
   if (rows.length === 0) {
@@ -93,6 +95,7 @@ const perServiceSubtitle = (data) => {
 
 // Both cards read the same request, so one failure shows in both and one Muat ulang fixes both.
 function ConsultationsCards({ section }) {
+  const recent = section.data?.recent.slice(0, RECENT_ROWS);
   return (
     <>
       <Card
@@ -110,8 +113,8 @@ function ConsultationsCards({ section }) {
       <Card
         title="Konsultasi terbaru"
         subtitle={
-          section.data
-            ? `${section.data.recent.length} permintaan terakhir`
+          recent
+            ? `${recent.length} permintaan terakhir`
             : "Permintaan terakhir"
         }
         action={
@@ -128,7 +131,7 @@ function ConsultationsCards({ section }) {
           title="Konsultasi terbaru"
           skeleton={<SkeletonLines count={5} lineClassName="h-8" />}
         >
-          {(data) => <RecentList rows={data.recent} />}
+          {() => <RecentList rows={recent} />}
         </SectionBody>
       </Card>
     </>

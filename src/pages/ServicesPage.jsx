@@ -6,6 +6,7 @@ import {
   setServiceActive,
 } from "../api/services.js";
 import PageHeader from "../components/PageHeader.jsx";
+import { PlusIcon } from "../components/icons.jsx";
 import SectionBody from "../components/SectionBody.jsx";
 import SkeletonLines from "../components/SkeletonLines.jsx";
 import ServiceForm from "../components/services/ServiceForm.jsx";
@@ -52,6 +53,8 @@ function ServicesPage() {
       ? (list.find((service) => service.id === editing.id) ?? null)
       : null;
 
+  const formOpen = editing?.mode === "create" || editedService !== null;
+
   function runRowAction(request) {
     setRowAction({ state: "saving" });
     setNotice(null);
@@ -94,7 +97,6 @@ function ServicesPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        eyebrow="Isi menu bot"
         title="Layanan"
         note="Urutan layanan di halaman ini menjadi urutan nomor yang dilihat pelanggan di menu bot."
         busy={services.busy}
@@ -113,15 +115,21 @@ function ServicesPage() {
             <button
               type="button"
               onClick={() => openForm({ mode: "create" })}
-              className={PRIMARY_BUTTON_CLASS}
+              className={`${PRIMARY_BUTTON_CLASS} gap-2`}
             >
+              <PlusIcon />
               Tambah layanan
             </button>
           </div>
         }
       />
 
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+      {/* The second column exists only while the form is open, like the detail on Konsultasi */}
+      <div
+        className={`grid grid-cols-1 items-start gap-5 ${
+          formOpen ? "xl:grid-cols-[minmax(0,1fr)_380px]" : ""
+        }`}
+      >
         <div className="flex flex-col gap-3">
           {notice && (
             <p
@@ -158,7 +166,7 @@ function ServicesPage() {
           </SectionBody>
         </div>
 
-        {(editing?.mode === "create" || editedService) && (
+        {formOpen && (
           <ServiceForm
             // A new key whenever the row changes on the server, so the fields start from it
             key={

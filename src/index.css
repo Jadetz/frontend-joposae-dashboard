@@ -36,8 +36,8 @@
   --color-brand-hover: #e39600; /* primary button and selected tab on hover */
   --color-brand-from: #fdb33c; /* gradient top: sidebar only */
   --color-brand-to: #f29a0b; /* gradient bottom */
-  --color-brand-edge: #d88a00; /* amber outlines and bars; radio and checkbox are badge-success */
-  --color-brand-ink: #7a4b00; /* amber text on white: eyebrow labels, "Data contoh" */
+  --color-brand-edge: #d88a00; /* amber outlines; radio and checkbox are badge-success */
+  --color-brand-ink: #7a4b00; /* amber text on white: "Data contoh" */
   --color-navy: #14213d; /* headings, text on amber, "Baru" pill, focus ring */
 
   /* Text placed on the amber sidebar / login panel */
@@ -139,10 +139,6 @@
    *   handed off to admin                -> info
    *   still active                       -> success
    *
-   * Reply source (bot bubble)
-   *   llm         "Template dipilih AI"         -> info
-   *   backup_rule "Aturan cadangan · AI gagal"  -> warning
-   *
    * Error level (Kesehatan sistem)
    *   critical "Kritis"     -> danger
    *   warning  "Peringatan" -> warning
@@ -181,10 +177,11 @@
   --color-dot-problem: #b4473a; /* sidebar "Kesehatan sistem" has an issue */
 
   /* ---------- Highlight card (featured KPI) ---------- */
-  --color-highlight-from: #fff6e3;
-  --color-highlight-to: #ffebc4;
-  --color-highlight-line: #f2c977;
-  --color-highlight-line-bottom: #e2ae52;
+  --color-highlight-from: #f1f3fe; /* light indigo, the family of chart-handed-off */
+  --color-highlight-to: #e0e6fd; /* also the calendar tile of the page header */
+  --color-highlight-line: #c3ccfa;
+  --color-highlight-line-bottom: #a5b2f5;
+  --color-highlight-ink: #3549c9; /* 5.6:1 or more on both */
 
   /* ---------- Avatars ---------- */
   --color-avatar-owner: #ffe3a8; /* text uses brand-ink; engineer avatar uses info tone */
@@ -193,25 +190,37 @@
   --color-bubble-bot-edge: #e8c27a; /* bot bubble bottom border */
 
   /* ---------- Charts ---------- */
-  --color-chart-resolved: #e39600; /* selesai di bot */
-  --color-chart-handed-off: #9c5800; /* dialihkan ke admin */
-  --color-chart-active: #f6d79c; /* masih berjalan */
+  /* Picked by Ja on 2026-12-07, outside the brand family on purpose. Told apart by color-blind
+     readers too; lighter than 3:1 on white, so every chart also writes its numbers. */
+  --color-chart-resolved: #1fb5a8; /* selesai di bot; also the one color of single-series bars */
+  --color-chart-resolved-ink: #0e8479; /* the same teal as text: 4.5:1 on white */
+  --color-chart-handed-off: #4361ee; /* dialihkan ke admin */
+  --color-chart-active: #b5a8ff; /* masih berjalan */
 
   /* ---------- WA connection strip (24 hours) ---------- */
   --color-strip-on: #cfe6d9;
   --color-strip-off: #b4412f;
 
+  /* ---------- Motion ---------- */
+  --animate-live-fade: live-fade 1.8s ease-in-out infinite; /* Live dot without movement */
+  @keyframes live-fade {
+    0%,
+    100% {
+      opacity: 0.05;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+
   /* ---------- Shadows ---------- */
   --shadow-card: 0 1px 2px rgb(20 33 61 / 0.05);
-  --shadow-highlight: 0 1px 2px rgb(164 99 0 / 0.08);
+  --shadow-highlight: 0 1px 2px rgb(67 97 238 / 0.08);
   --shadow-float:
     0 1px 2px rgb(20 33 61 / 0.06), 0 14px 32px -10px rgb(20 33 61 / 0.22); /* Login card over the amber panel, portrait tablets */
   --inset-shadow-sunken: inset 0 1px 2px rgb(20 33 61 / 0.06);
   --inset-shadow-track: inset 0 1px 2px rgb(20 33 61 / 0.1);
   --inset-shadow-gloss: inset 0 1px 0 rgb(255 255 255 / 0.4); /* spare: primary button is flat now */
-
-  /* White on chart-resolved is only 2.43:1. Keep bar labels bold, >= 14.5px, with this shadow. */
-  --text-shadow-bar: 0 1px 1px rgb(80 45 0 / 0.35);
 }
 
 /* Gradients have no theme namespace, so they are custom utilities. */

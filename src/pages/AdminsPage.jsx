@@ -13,7 +13,7 @@ import { useSectionData } from "../hooks/useSectionData.js";
 const SECURITY_NOTES = [
   {
     title: "Batasan domain",
-    text: "Diatur engineer di server (ALLOWED_GOOGLE_DOMAIN dan ALLOW_GMAIL_ACCOUNTS). Email di luar aturan itu tidak bisa masuk walau sudah ditambahkan.",
+    text: "Jenis akun Google yang boleh masuk diatur engineer di server. Email di luar aturan itu tidak bisa masuk walau sudah ditambahkan.",
   },
   {
     title: "Cabut akses",
@@ -36,7 +36,6 @@ function AdminsPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        eyebrow="Pengaturan"
         title="Kelola admin"
         note="Hanya owner yang bisa membuka halaman ini."
         busy={admins.busy}

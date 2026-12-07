@@ -1,29 +1,72 @@
-// Top of the Kesehatan and Ringkasan pages: the amber eyebrow line, the title,
-// a line under it with the reload button, and room on the right (the period picker).
-// The reload button says "Memuat…" and is disabled while any part of the page is loading.
-function PageHeader({ eyebrow, title, note, busy, onReload, aside }) {
+import { CalendarIcon, ReloadIcon } from "./icons.jsx";
+import Skeleton from "./Skeleton.jsx";
+
+// "This is the date": a small card with a calendar, what the date means, and the date itself.
+// value is null until the data arrives; the card keeps its place meanwhile.
+function DateCard({ label, value }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
-        <p className="min-h-4 text-xs font-bold tracking-widest text-brand-ink uppercase">
-          {eyebrow}
-        </p>
-        <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-heading">
+    <div className="flex min-h-12 items-center gap-2.5 rounded-xl border border-line-strong bg-white py-1.5 pr-4 pl-2">
+      <span className="flex size-8.5 shrink-0 items-center justify-center rounded-lg bg-highlight-to text-highlight-ink">
+        <CalendarIcon className="size-5" />
+      </span>
+      <div>
+        <p className="text-xs leading-4 text-muted">{label}</p>
+        {value === null ? (
+          <Skeleton className="mt-1 h-3.5 w-28" />
+        ) : (
+          <p className="text-sm leading-5 font-semibold whitespace-nowrap text-heading">
+            {value}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Top of every signed-in page: a light, large title with one explaining line, and on the right the
+// date card, the page's own controls (aside), and Muat ulang.
+// date: { label, value }, only on pages whose data belongs to a date.
+// onReload: left out on Percakapan, which updates itself. While any part of the page is loading
+// the button says "Memuat…", its icon turns, and it is disabled. On phones it is only the icon, in
+// the corner beside the title, so the header stays short.
+function PageHeader({
+  title,
+  note,
+  date,
+  aside,
+  busy,
+  onReload,
+  className = "",
+}) {
+  return (
+    <header
+      className={`relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4 ${className}`}
+    >
+      <div className="min-w-0 flex-1 basis-72">
+        <h2 className="pr-14 text-[2rem] leading-10 font-normal tracking-tight text-heading">
           {title}
         </h2>
-        <div className="mt-2 flex flex-wrap items-center gap-2.5 text-sm text-muted">
-          {note && <span className="italic">{note}</span>}
+        {note && <p className="mt-0.5 text-sm text-muted italic">{note}</p>}
+      </div>
+      <div className="flex flex-wrap items-center gap-2.5 empty:hidden">
+        {date && <DateCard label={date.label} value={date.value} />}
+        {aside}
+        {onReload && (
           <button
             type="button"
             onClick={onReload}
             disabled={busy}
-            className="inline-flex min-h-8 items-center rounded-lg border border-line-strong bg-white px-3 text-xs font-semibold text-navy hover:bg-sunken disabled:cursor-wait disabled:opacity-60 disabled:hover:bg-white"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-white px-4 text-sm max-sm:absolute max-sm:top-0 max-sm:right-0 max-sm:px-3 font-semibold text-navy hover:bg-sunken disabled:cursor-wait disabled:opacity-60 disabled:hover:bg-white"
           >
-            {busy ? "Memuat…" : "Muat ulang"}
+            <ReloadIcon
+              className={`size-4.5 ${busy ? "animate-spin motion-reduce:animate-none" : ""}`}
+            />
+            <span className="max-sm:sr-only">
+              {busy ? "Memuat…" : "Muat ulang"}
+            </span>
           </button>
-        </div>
+        )}
       </div>
-      {aside}
     </header>
   );
 }

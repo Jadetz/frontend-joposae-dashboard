@@ -11,7 +11,6 @@ import BotStatusBanner from "../components/BotStatusBanner.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import Skeleton from "../components/Skeleton.jsx";
 import ClosuresCard from "../components/health/ClosuresCard.jsx";
-import ComingSoonCard from "../components/health/ComingSoonCard.jsx";
 import ConnectionStrip from "../components/health/ConnectionStrip.jsx";
 import DataChecksCard from "../components/health/DataChecksCard.jsx";
 import ErrorLogCard from "../components/health/ErrorLogCard.jsx";
@@ -21,13 +20,6 @@ import MediaStorageCard from "../components/health/MediaStorageCard.jsx";
 import TimeoutsCard from "../components/health/TimeoutsCard.jsx";
 import { useSectionData } from "../hooks/useSectionData.js";
 import { formatDayClock } from "../lib/formatTime.js";
-
-// Two columns from 1280 px; below that every card takes the full width.
-const ROW_CLASS =
-  "grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]";
-// The pairs of small cards already fit side by side on a tablet (768 px).
-const SMALL_ROW_CLASS =
-  "grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]";
 
 // Kesehatan sistem (kesehatan.png, kesehatan-error.png). Six requests, one per endpoint,
 // so a failing endpoint only breaks its own cards. No polling: data loads on open and on Muat ulang.
@@ -59,10 +51,12 @@ function HealthPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        eyebrow={
-          bot.loadedAt ? `Dicek ${formatDayClock(bot.loadedAt)} · WIB` : ""
-        }
         title="Kesehatan sistem"
+        note="Keadaan bot, database, dan penyimpanan pada saat terakhir dicek."
+        date={{
+          label: "Terakhir dicek",
+          value: bot.loadedAt ? `${formatDayClock(bot.loadedAt)} WIB` : null,
+        }}
         busy={busy}
         onReload={() => setReloadCount((count) => count + 1)}
       />
@@ -81,26 +75,23 @@ function HealthPage() {
 
       <HealthStatusCards bot={bot} overview={overview} media={media} />
 
-      <div className={ROW_CLASS}>
-        <FrozenSessionsCard section={frozen} />
-        <ClosuresCard section={overview} />
-      </div>
-
-      <div className={SMALL_ROW_CLASS}>
-        <MediaStorageCard
-          section={media}
-          onDeleted={() => setMediaReloadCount((count) => count + 1)}
-        />
-        <TimeoutsCard section={overview} />
-      </div>
-
-      <div className={SMALL_ROW_CLASS}>
-        <DataChecksCard section={overview} />
-        <ComingSoonCard
-          title="Layanan LLM"
-          description="Balasan yang memakai aturan cadangan karena AI gagal."
-          stage={6}
-        />
+      {/* Two columns from 1280 px, each stacked on its own, so a tall card leaves no hole beside it.
+          On tablets the small cards of the second column sit in pairs. */}
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid grid-cols-1 gap-5">
+          <FrozenSessionsCard section={frozen} />
+          <MediaStorageCard
+            section={media}
+            onDeleted={() => setMediaReloadCount((count) => count + 1)}
+          />
+        </div>
+        <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-1">
+          <ClosuresCard section={overview} />
+          <TimeoutsCard section={overview} />
+          <div className="md:col-span-2 xl:col-span-1">
+            <DataChecksCard section={overview} />
+          </div>
+        </div>
       </div>
 
       <ErrorLogCard

@@ -61,17 +61,14 @@ function FaqRow({
         </span>
       </span>
 
-      <div className="min-w-0 flex-1 basis-60">
+      {/* basis-40 on phones: the question stays beside its number, and the buttons go below */}
+      <div className="min-w-0 flex-1 basis-40 sm:basis-60">
         <p
-          className={`font-semibold ${faq.is_active ? "text-heading" : "text-muted"}`}
+          className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold ${faq.is_active ? "text-heading" : "text-muted"}`}
         >
           {faq.question}
+          {isNew && <NewPill />}
         </p>
-        {isNew && (
-          <span className="mt-1 inline-block">
-            <NewPill />
-          </span>
-        )}
         <p className="mt-0.5 text-sm text-muted">
           {!faq.is_active && "Nonaktif, tidak tampil di bot · "}
           {serviceName && `${serviceName} · `}

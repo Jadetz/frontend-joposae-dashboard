@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import ChatView from "../components/chats/ChatView.jsx";
 import ContactList from "../components/chats/ContactList.jsx";
 import LiveIndicator from "../components/chats/LiveIndicator.jsx";
+import PageHeader from "../components/PageHeader.jsx";
 import { useContactList } from "../hooks/useContactList.js";
 import { formatDayHeading } from "../lib/formatTime.js";
 import { useLiveSocket } from "../realtime/LiveSocketContext.js";
@@ -10,7 +11,7 @@ import { useLiveSocket } from "../realtime/LiveSocketContext.js";
 const SEARCH_DELAY_MS = 300;
 // From 1024 px the contact list and the chat sit side by side at one fixed height, so their
 // bottoms line up and each scrolls inside itself. The detail cards follow below both.
-const COLUMN_HEIGHT = "lg:h-[calc(100dvh-11rem)] lg:min-h-[34rem]";
+const COLUMN_HEIGHT = "lg:h-[calc(100dvh-10rem)] lg:min-h-[34rem]";
 
 // Percakapan (live chat, monitor only). From 1024 px: contacts and chat side by side, the chat
 // twice as wide, and the detail cards in a row underneath (Ja's layout, 2026-12-06). Below
@@ -38,27 +39,20 @@ function ChatsPage() {
 
   return (
     <section className="flex flex-col gap-4">
-      <header
-        className={`flex-wrap items-end justify-between gap-4 ${selected ? "hidden lg:flex" : "flex"}`}
-      >
-        <div className="min-w-0">
-          <p className="text-xs font-bold tracking-widest text-brand-ink uppercase">
-            {formatDayHeading(today)} · WIB
-          </p>
-          <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-heading">
-            Live Chat
-          </h2>
-          <p className="mt-1.5 text-sm text-muted italic">
-            Tiap kartu mewakili satu pelanggan. Di dalam chat, setiap sesi
-            dipisahkan oleh garis yang mencantumkan nomor sesinya.
-          </p>
-        </div>
-        <LiveIndicator
-          status={connection.status}
-          downSince={connection.downSince}
-          activeCount={list.counts?.active ?? null}
-        />
-      </header>
+      <PageHeader
+        title="Percakapan"
+        note="Tiap kartu mewakili satu pelanggan. Di dalam chat, setiap sesi dipisahkan oleh garis yang mencantumkan nomor sesinya."
+        date={{ label: "Hari ini", value: formatDayHeading(today) }}
+        aside={
+          <LiveIndicator
+            status={connection.status}
+            downSince={connection.downSince}
+            activeCount={list.counts?.active ?? null}
+          />
+        }
+        // On a phone the open chat takes the whole screen
+        className={selected ? "max-lg:hidden" : ""}
+      />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)]">
         <ContactList

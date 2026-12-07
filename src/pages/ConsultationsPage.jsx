@@ -2,6 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "react-router";
 import { fetchConsultations } from "../api/consultations.js";
 import ConsultationTable from "../components/ConsultationTable.jsx";
+import CountBadge from "../components/CountBadge.jsx";
+import PageHeader from "../components/PageHeader.jsx";
 import TableSkeleton from "../components/TableSkeleton.jsx";
 import ConsultationDetail from "../components/consultations/ConsultationDetail.jsx";
 import ConsultationSheet from "../components/consultations/ConsultationSheet.jsx";
@@ -47,6 +49,7 @@ function ConsultationsPage() {
     initialFilter(searchParams.get("status")),
   );
   // One state for the request: "loading", then "ready" with rows or "failed" with an error.
+  // answers: the reloadCount this result belongs to, so a newer count means still loading.
   const [request, setRequest] = useState({ state: "loading" });
   // Bumped after a status change; the old rows stay on screen until the new list arrives.
   const [reloadCount, setReloadCount] = useState(0);
@@ -56,12 +59,14 @@ function ConsultationsPage() {
   useEffect(() => {
     const controller = new AbortController();
     fetchConsultations(controller.signal)
-      .then((consultations) => setRequest({ state: "ready", consultations }))
+      .then((consultations) =>
+        setRequest({ state: "ready", consultations, answers: reloadCount }),
+      )
       .catch((error) => {
         if (controller.signal.aborted) {
           return;
         }
-        setRequest({ state: "failed", error });
+        setRequest({ state: "failed", error, answers: reloadCount });
       });
     // StrictMode mounts twice in development; cancel the first request.
     return () => controller.abort();
@@ -111,12 +116,17 @@ function ConsultationsPage() {
   );
 
   return (
-    <section className="space-y-4">
-      <h2 className="text-lg font-semibold text-heading">Konsultasi</h2>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Konsultasi"
+        note="Pelanggan di sini meminta link ke WhatsApp admin. Cek chat-nya di WhatsApp, lalu tandai hasilnya."
+        busy={request.answers !== reloadCount}
+        onReload={reload}
+      />
       <div
         role="group"
         aria-label="Saring status"
-        className="inline-flex flex-wrap gap-1 rounded-xl bg-track p-1 inset-shadow-track"
+        className="inline-flex flex-wrap gap-1 self-start rounded-xl bg-track p-1 inset-shadow-track"
       >
         {FILTERS.map((filter) => (
           <button
@@ -124,15 +134,16 @@ function ConsultationsPage() {
             type="button"
             aria-pressed={statusFilter === filter.value}
             onClick={() => setStatusFilter(filter.value)}
-            className={`min-h-9.5 rounded-lg border border-transparent px-3.5 text-sm font-semibold whitespace-nowrap text-navy ${
+            className={`inline-flex min-h-9.5 items-center gap-1.5 rounded-lg border border-transparent px-2 text-sm font-semibold whitespace-nowrap text-navy sm:gap-2 sm:px-3.5 ${
               statusFilter === filter.value ? "bg-brand" : ""
             }`}
           >
             {filter.label}
             {view === "ready" && (
-              <span className="ml-1 text-xs text-muted">
-                {countFor(consultations, filter.value)}
-              </span>
+              <CountBadge
+                count={countFor(consultations, filter.value)}
+                label="konsultasi"
+              />
             )}
           </button>
         ))}
@@ -190,7 +201,7 @@ function ConsultationsPage() {
           )}
         </div>
       )}
-    </section>
+    </div>
   );
 }
 
