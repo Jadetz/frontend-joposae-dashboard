@@ -11,6 +11,10 @@ export const fetchBotHealth = (signal) => apiGet("/api/health/bot", { signal });
 export const fetchHealthOverview = (signal) =>
   apiGet("/api/health/overview", { signal });
 
+// Media size, disk space, files that were not kept, and the last deletion.
+export const fetchMediaStorage = (signal) =>
+  apiGet("/api/health/media", { signal });
+
 export const fetchFrozenSessions = (signal) =>
   apiGet("/api/health/frozen-sessions", { signal });
 

@@ -1,3 +1,4 @@
+import { formatBytes } from "../../lib/formatBytes.js";
 import {
   formatClock,
   formatDuration,
@@ -5,7 +6,6 @@ import {
 } from "../../lib/formatTime.js";
 import SectionBody from "../SectionBody.jsx";
 import Skeleton from "../Skeleton.jsx";
-import ComingSoonCard from "./ComingSoonCard.jsx";
 
 const VALUE_TONES = {
   success: { text: "text-success-ink", dot: "bg-dot-live" },
@@ -118,10 +118,20 @@ function FrozenValue({ frozen }) {
   );
 }
 
-// The row of five small cards under the banner. bot and overview are useSectionData results.
+function DiskValue({ media }) {
+  const low = media.free_percent < media.warn_free_percent;
+  return (
+    <StatusValue
+      tone={low ? "warning" : "neutral"}
+      value={`${formatBytes(media.disk_free_bytes)} sisa`}
+      detail={`dari ${formatBytes(media.disk_total_bytes)} · ${low ? "hampir penuh" : "aman"}`}
+    />
+  );
+}
 
+// The row of five small cards under the banner. bot, overview and media are useSectionData results.
 // Two per row on phones, three on tablets (768 px), five from 1280 px.
-function HealthStatusCards({ bot, overview }) {
+function HealthStatusCards({ bot, overview, media }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
       <StatusCard label="Koneksi bot">
@@ -170,7 +180,16 @@ function HealthStatusCards({ bot, overview }) {
           {(data) => <FrozenValue frozen={data.frozen_sessions} />}
         </SectionBody>
       </StatusCard>
-      <ComingSoonCard title="Ruang disk" stage={5} className="min-h-30" />
+      <StatusCard label="Ruang disk">
+        <SectionBody
+          section={media}
+          title="Ruang disk"
+          skeleton={valueSkeleton}
+          compact
+        >
+          {(data) => <DiskValue media={data} />}
+        </SectionBody>
+      </StatusCard>
     </div>
   );
 }
