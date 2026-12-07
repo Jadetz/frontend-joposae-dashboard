@@ -1,14 +1,18 @@
 import { isUnsupported, mediaNote, UNSUPPORTED } from "../../lib/chatLabels.js";
 import { formatClock } from "../../lib/formatTime.js";
+import DeleteMediaButton from "./DeleteMediaButton.jsx";
 import FormattedText from "./FormattedText.jsx";
+import MediaView from "./MediaView.jsx";
 
 // One message. Customer on the left in white, bot on the right in amber (percakapan-live.png).
-// Media is a bracketed note for now; task 49 draws the photo, video, audio or download link.
-// replyFailed: the bot's answer to this customer message never reached WhatsApp.
-function MessageBubble({ message, replyFailed }) {
+// A stored file is drawn by MediaView with "Hapus file" under it; any other media status is a
+// bracketed note ("[Foto dihapus · ...]"). replyFailed: the bot's answer to this customer
+// message never reached WhatsApp. onMessageChange(message): a newer copy after a delete.
+function MessageBubble({ message, replyFailed, onMessageChange }) {
   const inbound = message.direction === "inbound";
+  const stored = message.media?.status === "stored" && message.media.url;
   let note = null;
-  if (message.media) {
+  if (message.media && !stored) {
     note = mediaNote(message);
   } else if (isUnsupported(message)) {
     note = `[${UNSUPPORTED}]`;
@@ -28,11 +32,22 @@ function MessageBubble({ message, replyFailed }) {
               : "rounded-tr-sm border-warning-line border-b-bubble-bot-edge bg-warning-soft"
           }`}
         >
+          {stored && <MediaView message={message} />}
           {note && (
             <span className="block font-semibold text-secondary">{note}</span>
           )}
-          {message.body && <FormattedText text={message.body} />}
+          {message.body && (
+            <span className={stored ? "mt-1.5 block" : ""}>
+              <FormattedText text={message.body} />
+            </span>
+          )}
         </div>
+        {stored && inbound && (
+          <DeleteMediaButton
+            messageId={message.id}
+            onDeleted={onMessageChange}
+          />
+        )}
         <span
           className={`flex flex-wrap items-center gap-1.5 px-1 text-xs text-muted tabular-nums ${
             inbound ? "" : "justify-end"
