@@ -77,14 +77,20 @@ function LiveSocketProvider({ children }) {
       }
       retryLater();
     }
+    // The socket is fine, but the API gets no news from the database: "Live" would be a lie
+    function handleLiveDown() {
+      markDown();
+    }
     // The API's database listener reconnected: notices sent meanwhile are lost
     function handleResync() {
+      setConnection({ status: "live", downSince: null });
       setSyncTick((tick) => tick + 1);
     }
 
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
     socket.on("connect_error", handleConnectError);
+    socket.on("live:down", handleLiveDown);
     socket.on("resync", handleResync);
     socket.connect();
     return () => {
@@ -92,6 +98,7 @@ function LiveSocketProvider({ children }) {
       socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
       socket.off("connect_error", handleConnectError);
+      socket.off("live:down", handleLiveDown);
       socket.off("resync", handleResync);
       socket.disconnect();
     };
